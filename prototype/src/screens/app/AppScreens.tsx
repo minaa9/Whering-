@@ -72,20 +72,24 @@ export function Home() {
       {!s.introSeen && !s.journeyDone && (
         <div className="sheet-wrap intro">
           <div className="scrim" onClick={() => set({ introSeen: true })} />
-          <div className="sheet" role="dialog" aria-label="Make your outfit of the day">
-            <div className="grab" />
-            <span className="intro-badge"><Icon name="journey" size={30} stroke={2} /></span>
-            <Tag color="lime" style={{ marginTop: 14 }}>New · Style Journey</Tag>
-            <h3 className="j-title" style={{ fontSize: 30, marginTop: 10 }}>Make your outfit of the day</h3>
-            <p className="j-sub">Get new outfits from clothes you already own. No shopping.</p>
-            <ol className="intro-steps">
-              <li><b>1</b><span><strong>Swipe looks</strong> to find your style</span></li>
-              <li><b>2</b><span><strong>Tick the basics</strong> you already own</span></li>
-              <li><b>3</b><span><strong>Snap one piece</strong> you never wear, we style it 3 ways</span></li>
-              <li><b>4</b><span><strong>Wear it & snap it</strong> to earn XP and keep your streak</span></li>
-            </ol>
-            <Button onClick={() => { set({ introSeen: true }); go('j/wear'); }}>Let's go · 2 min</Button>
-            <Button variant="text" onClick={() => set({ introSeen: true })}>Not now</Button>
+          <div className="intro-sheet" role="dialog" aria-label="Your outfit of the day">
+            <div className="intro-words" aria-hidden="true">
+              <svg className="blob b1" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" /></svg>
+              <svg className="blob b2" viewBox="0 0 100 120"><path d="M50 0C62 22 100 50 100 78a50 42 0 0 1-100 0C0 50 38 22 50 0z" /></svg>
+              <svg className="blob b3" viewBox="0 0 120 100"><path d="M60 100C30 82 0 62 0 34 0 14 16 0 34 0c12 0 21 6 26 15C65 6 74 0 86 0c18 0 34 14 34 34 0 28-30 48-60 66z" /></svg>
+              <span className="w1">SWIPE YOUR VIBE</span>
+              <span className="w2">TICK BASICS</span>
+              <span className="w3">ONE PIECE</span>
+              <span className="w4">three looks</span>
+              <span className="w5">WEAR IT</span>
+              <span className="w6">SNAP IT</span>
+            </div>
+            <h3>Your outfit of the day</h3>
+            <p>Style the piece you never wear in 3 new looks, with clothes you already own.</p>
+            <div className="intro-btns">
+              <button className="later" onClick={() => set({ introSeen: true })}>Maybe later</button>
+              <button className="go" onClick={() => { set({ introSeen: true }); go('j/wear'); }}>Let's go</button>
+            </div>
           </div>
         </div>
       )}
