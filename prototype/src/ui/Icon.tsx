@@ -34,7 +34,7 @@ const P: Record<string, string> = {
   flag: '<path d="M5 21V4h11l-1.5 4L16 12H5"/>',
   send: '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
   board: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M10 4v16M10 12h10"/>',
-  undo: '<path d="M9 7H4v5"/><path d="M4 12a8 8 0 1 0 2.3-5.7L4 7"/>',
+  undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   journey: '<path d="M12 9V7.6c0-.8.5-1.2 1.1-1.6.6-.4 1-.9 1-1.6a2.1 2.1 0 0 0-4.2 0"/><path d="M12 9l-8.2 5.3c-.8.5-.4 1.7.5 1.7h15.4c.9 0 1.3-1.2.5-1.7z"/><circle cx="7" cy="20" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="1.35" fill="currentColor" stroke="none"/><circle cx="17" cy="20" r="1.7" fill="currentColor" stroke="none"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',

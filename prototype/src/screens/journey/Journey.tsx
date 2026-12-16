@@ -149,9 +149,9 @@ export function Swipe() {
       </div>
       <div className="swipe-btns">
         <Button variant="secondary" icon={<Icon name="close" size={20} />} onClick={() => decide(false)}>Not for me</Button>
+        <button type="button" className="undo-btn" onClick={undo} disabled={!s.swipes.length} aria-label="Go back to the previous look"><Icon name="undo" size={22} stroke={2.2} /></button>
         <Button icon={<Icon name="heart" size={20} fill="currentColor" />} onClick={() => decide(true)}>Love it</Button>
       </div>
-      <button type="button" className="undo-link" onClick={undo} disabled={!s.swipes.length} aria-label="Go back to the previous look"><Icon name="back" size={16} stroke={2.2} />Previous look</button>
     </JourneyShell>
   );
 }
@@ -326,13 +326,16 @@ function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolea
   const { s } = useApp();
   const look = buildLook(s, style);
   return (
-    <div className={`look-panel${dim ? ' dim' : ''}`} key={style}>
-      {look.slots.map((x) => (
-        <div key={x.key} className="slot" style={{ animation: 'pop .3s var(--ease)' }}>
-          {x.tag === 'Your piece' && s.favourite?.image ? <img src={s.favourite.image} alt="" style={{ maxHeight: 96, maxWidth: 110, objectFit: 'contain' }} /> : <Garment kind={x.kind} color={x.missing ? '#CFCBD8' : x.color} size={x.kind === 'shoe' || x.kind === 'bag' ? 84 : 96} />}
-          <small>{x.tag === 'Your piece' ? <Tag color="lavender">Your piece</Tag> : x.missing ? 'Suggested' : x.name}</small>
-        </div>
-      ))}
+    <div className={`look-panel collage${dim ? ' dim' : ''}`} key={style}>
+      {look.slots.slice(0, 5).map((x, i) => {
+        const mine = x.tag === 'Your piece';
+        return (
+          <div key={x.key} className={`cl-item p${i}${mine ? ' mine' : ''}${x.missing ? ' missing' : ''}`} style={{ animationDelay: `${i * 70}ms` }}>
+            {mine && s.favourite?.image ? <img src={s.favourite.image} alt="Your piece" /> : <Garment kind={x.kind} color={x.missing ? '#CFCBD8' : x.color} size={mine ? 112 : 92} />}
+            <span className="cl-tag">{mine ? 'Your piece' : x.missing ? 'Suggested' : x.name}</span>
+          </div>
+        );
+      })}
       <span className="caption">{look.caption}</span>
     </div>
   );
@@ -349,9 +352,43 @@ function StyleTabs({ value, onChange, first }: { value: string; onChange: (v: (t
   );
 }
 
+/** Bottom sheet to change the basics you own, from any style. */
+function BasicsSheet({ onClose }: { onClose: () => void }) {
+  const { s, set } = useApp();
+  const list = BASICS.filter((b) => b.wear.includes(s.wear));
+  return (
+    <div className="sheet-wrap">
+      <div className="scrim" onClick={onClose} />
+      <div className="sheet" role="dialog" aria-label="Change my basics">
+        <div className="grab" />
+        <h3 className="j-title" style={{ fontSize: 26 }}>Change my basics</h3>
+        <p className="j-sub">Tap what you own. Your looks update right away.</p>
+        <div className="basics-mini">
+          {list.map((b) => {
+            const st = s.basics[b.id] ?? 'none';
+            return (
+              <button key={b.id} className="basic" data-state={st} aria-pressed={st !== 'none'} onClick={() => set((p) => ({ basics: { ...p.basics, [b.id]: NEXT[st] } }))}>
+                <span className="g"><Garment kind={b.kind} color={b.color} size={54} /></span>
+                <span className="n">{b.name}</span>
+                <span className="st" key={st}>{ST_LABEL[st]}</span>
+              </button>
+            );
+          })}
+        </div>
+        <Button onClick={onClose}>Done</Button>
+      </div>
+    </div>
+  );
+}
+
 export function ThreeStyles() {
   const { s, set, go } = useApp();
   const first = topThree(s);
+  const order = [...THREE].sort((a, b) => (a === first ? -1 : b === first ? 1 : 0));
+  const idx = order.indexOf(s.activeStyle);
+  const [dir, setDir] = useState<'l' | 'r'>('r');
+  const [editBasics, setEditBasics] = useState(false);
+  const step = (d: 1 | -1) => { setDir(d > 0 ? 'r' : 'l'); set({ activeStyle: order[(idx + d + order.length) % order.length] }); };
   const { saveLook, seeStyle } = useApp();
   useEffect(() => { seeStyle(s.activeStyle); }, [s.activeStyle, seeStyle]);
   const save = () => { saveLook(s.activeStyle); go('j/saved'); };
@@ -362,8 +399,15 @@ export function ThreeStyles() {
         <p style={{ textAlign: 'center', font: '400 12px var(--mono)', color: 'var(--grey-600)' }}>+{XP.look} XP when you save</p>
       </>}>
       <h2 className="j-title">Same piece, 3 new ways</h2>
-      <StyleTabs value={s.activeStyle} first={first} onChange={(v) => set({ activeStyle: v })} />
-      <LookPanel style={s.activeStyle} />
+      <StyleTabs value={s.activeStyle} first={first} onChange={(v) => { setDir(order.indexOf(v) < idx ? 'l' : 'r'); set({ activeStyle: v }); }} />
+      <div className={`style-stage from-${dir}`}>
+        <button className="style-arrow left" onClick={() => step(-1)} aria-label={`Previous style: ${order[(idx + 2) % 3]}`}><Icon name="back" size={20} stroke={2.6} /></button>
+        <LookPanel style={s.activeStyle} />
+        <button className="style-arrow right" onClick={() => step(1)} aria-label={`Next style: ${order[(idx + 1) % 3]}`}><Icon name="chevronRight" size={20} stroke={2.6} /></button>
+        <div className="style-dots">{order.map((k) => <i key={k} className={k === s.activeStyle ? 'on' : ''} />)}</div>
+      </div>
+      <button className="edit-basics" onClick={() => setEditBasics(true)}><Icon name="wardrobe" size={18} />Change my basics</button>
+      {editBasics && <BasicsSheet onClose={() => setEditBasics(false)} />}
     </JourneyShell>
   );
 }
