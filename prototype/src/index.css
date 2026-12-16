@@ -578,3 +578,33 @@ html, body { overflow: hidden; }
 .intro-btns button:active { transform: scale(.97); }
 .intro-btns .later { background: var(--grey-50); color: var(--ink); }
 .intro-btns .go { background: var(--lime); color: var(--ink); }
+
+/* ---------- Swipe: previous look ---------- */
+.undo-link { display: flex; align-items: center; gap: 6px; margin: 14px auto 0; padding: 6px 12px; border-radius: 999px; font: 500 14px var(--sans); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; transition: opacity .2s; }
+.undo-link:disabled { opacity: 0; pointer-events: none; }
+.undo-link:active svg { transform: translateX(-3px); }
+.undo-link svg { transition: transform .15s var(--ease); }
+.swipe-btns { grid-template-columns: 1fr 1fr; }
+
+/* ---------- Pop-ups: space above the button ---------- */
+.celeb-sub { margin-bottom: 22px; }
+
+/* ---------- Welcome ---------- */
+.welcome-hero { background: var(--lavender-tint); height: 450px; position: relative; flex: none; overflow: hidden; }
+.welcome-top { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px 0 24px; position: relative; z-index: 4; }
+.welcome-logo { height: 20px; animation: logoin .6s var(--ease) both; }
+@keyframes logoin { from { opacity: 0; transform: translateY(-8px); letter-spacing: 0; } to { opacity: 1; transform: none; } }
+.wcard { position: absolute; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 14px 30px rgba(36, 36, 36, .14); padding: 8px; }
+.wcard img { width: 100%; height: 100%; object-fit: cover; border-radius: 15px; display: block; }
+.wcard.c1 { left: 26px; top: 104px; width: 150px; height: 200px; background: var(--lime); --r: -7deg; animation: cardin .7s .1s cubic-bezier(.2, 1.3, .4, 1) both, floaty1 5s 1s ease-in-out infinite; }
+.wcard.c2 { left: 192px; top: 84px; width: 166px; height: 226px; --r: 4deg; animation: cardin .7s .25s cubic-bezier(.2, 1.3, .4, 1) both, floaty1 5.6s 1.2s ease-in-out infinite; }
+.wcard.c3 { left: 108px; top: 268px; width: 134px; height: 160px; background: var(--ink); --r: 6deg; z-index: 2; animation: cardin .7s .4s cubic-bezier(.2, 1.3, .4, 1) both, floaty1 4.6s 1.4s ease-in-out infinite; }
+@keyframes cardin { from { opacity: 0; transform: translateY(60px) rotate(0deg) scale(.8); } to { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes floaty1 { 0%, 100% { transform: rotate(var(--r)) translateY(0); } 50% { transform: rotate(var(--r)) translateY(-8px); } }
+.wsticker { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 8px 14px; font: 700 13px var(--sans); box-shadow: 0 6px 16px rgba(36, 36, 36, .18); }
+.wsticker.s1 { right: 14px; top: 350px; background: var(--ink); color: var(--lime); --r: -4deg; animation: stickin .5s .75s cubic-bezier(.2, 1.8, .4, 1) both, wiggle 3.2s 1.6s ease-in-out infinite; }
+.wsticker.s2 { left: 18px; top: 92px; background: #fff; color: var(--pink); --r: -8deg; animation: stickin .5s .9s cubic-bezier(.2, 1.8, .4, 1) both, wiggle 3.6s 1.9s ease-in-out infinite; }
+.wsticker.s3 { right: 10px; top: 300px; background: var(--lime); color: var(--ink); font-family: var(--mono); text-transform: uppercase; font-size: 11px; --r: 6deg; animation: stickin .5s 1.05s cubic-bezier(.2, 1.8, .4, 1) both, wiggle 4s 2.2s ease-in-out infinite; }
+@keyframes stickin { from { opacity: 0; transform: scale(.2) rotate(-30deg); } to { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(var(--r)); } 50% { transform: rotate(calc(var(--r) * -1)) scale(1.05); } }
+.welcome-title { font: 400 40px/1.05 var(--serif); letter-spacing: -.015em; animation: stepin .5s .3s var(--ease) both; }

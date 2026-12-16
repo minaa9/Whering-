@@ -87,9 +87,9 @@ export function TabBar() {
 }
 
 function FabMenu({ onClose }: { onClose: () => void }) {
-  const { go } = useApp();
+  const { go, s } = useApp();
   const rows: { label: string; act: () => void; accent?: boolean }[] = [
-    { label: 'Style Journey', accent: true, act: () => go('j/welcome') },
+    { label: 'Style Journey', accent: true, act: () => go(s.journeyDone ? 'j/favourite' : 'j/welcome') },
     { label: 'Upload', act: () => go('j/favourite') },
     { label: 'Plan', act: () => go('agenda') },
     { label: 'Create', act: () => go('style') },

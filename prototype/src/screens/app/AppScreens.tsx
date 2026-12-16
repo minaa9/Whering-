@@ -59,7 +59,7 @@ export function Home() {
   const { s, set, go, showToast } = useApp();
   const [feed, setFeed] = useState<Feed>('For You');
   const [scope, setScope] = useState<'all' | ItemScope>('all');
-  const owned = ownedPieces(s).length + (s.favourite && s.favInWardrobe ? 1 : 0);
+  const owned = ownedPieces(s).length + s.myPieces.length;
   const items = FEED_ITEMS.filter((x) => scope === 'all' || x.scope === scope);
   const { likePost } = useApp();
   const [saved, setSaved] = useState<string[]>([]);
@@ -103,7 +103,7 @@ export function Home() {
       </div>
       <div className="scroll">
         <div className="shortcuts">
-          <button className="shortcut hot" onClick={() => go('j/welcome')}>
+          <button className="shortcut hot" onClick={() => go(s.journeyDone ? 'j/favourite' : 'j/welcome')}>
             <span className="c pulse"><Icon name="journey" size={28} stroke={2} /></span>
             Style Journey
             <span className="new"><Tag color="ink">NEW</Tag></span>
@@ -351,7 +351,7 @@ export function Wardrobe() {
   const setPtab = (t: string) => { setPtabState(t); set({ wardrobeTab: t }); };
   const [cat, setCat] = useState('All');
   const owned = ownedPieces(s);
-  const items = [...(s.favourite && s.favInWardrobe ? [{ ...s.favourite, state: 'owned' as const, fav: true }] : []), ...owned.map((o) => ({ ...o, fav: false }))];
+  const items = [...[...s.myPieces].reverse().map((p) => ({ ...p, state: 'owned' as const, fav: true })), ...owned.map((o) => ({ ...o, fav: false }))];
   const lv = levelInfo(s.xp);
   const filtered = items.filter((i) => cat === 'All' || (cat === 'Tops' && i.category === 'top') || (cat === 'Bottoms' && i.category === 'bottom') || (cat === 'Basics' && !i.fav));
   return (
@@ -413,7 +413,7 @@ export function Wardrobe() {
                 {filtered.map((i) => (
                   <div key={i.id} className="witem">
                     {i.fav ? <Tag color="lavender">Your piece</Tag> : i.state === 'similar' ? <Tag color="white">Similar</Tag> : null}
-                    {i.fav && s.favourite?.image ? <img src={s.favourite.image} alt={i.name} style={{ maxHeight: 100, maxWidth: 120, objectFit: 'contain' }} /> : <Garment kind={i.kind} color={i.color} size={80} />}
+                    {i.fav && 'image' in i && typeof i.image === 'string' ? <img src={i.image} alt={i.name} style={{ maxHeight: 100, maxWidth: 120, objectFit: 'contain' }} /> : <Garment kind={i.kind} color={i.color} size={80} />}
                     {i.name}
                   </div>
                 ))}

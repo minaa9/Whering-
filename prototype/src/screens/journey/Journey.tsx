@@ -15,20 +15,22 @@ import type { Category, Wear } from '../../data';
 export function Welcome() {
   const { go, closeJourney } = useApp();
   return (
-    <div className="screen" style={{ background: '#fff' }}>
-      <div style={{ background: 'var(--lavender-tint)', height: 450, position: 'relative', flex: 'none' }}>
+    <div className="screen welcome" style={{ background: '#fff' }}>
+      <div className="welcome-hero">
         <StatusBar />
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 10px 0 24px' }}>
-          <span style={{ font: '800 24px var(--sans)', letterSpacing: '-.02em' }}>whering</span>
+        <div className="welcome-top">
+          <img className="welcome-logo" src="/whering-logo.svg" alt="Whering" />
           <button className="icon-btn" onClick={closeJourney} aria-label="Close"><Icon name="close" /></button>
         </div>
-        <div style={{ position: 'absolute', left: 42, top: 128, width: 142, height: 180, background: 'var(--lime)', borderRadius: 24, transform: 'rotate(-5deg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Garment kind="tank" color={C.ink} size={86} /></div>
-        <div style={{ position: 'absolute', left: 190, top: 110, width: 150, height: 196, background: '#fff', borderRadius: 24, boxShadow: 'inset 0 0 0 1.5px var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Garment kind="jeans" color={C.denim} size={100} /></div>
-        <div style={{ position: 'absolute', left: 116, top: 300, width: 138, height: 128, background: 'var(--grey-50)', borderRadius: 24, boxShadow: 'inset 0 0 0 1.5px var(--ink)', transform: 'rotate(5deg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Garment kind="jacket" color={C.brown} size={72} /></div>
-        <span style={{ position: 'absolute', left: 228, top: 330, background: 'var(--ink)', color: 'var(--lime)', borderRadius: 999, padding: '6px 12px', font: '600 12px var(--sans)' }}>1 piece → 3 looks</span>
+        <div className="wcard c1"><img src="/outfits/women-grey-baby-tee.jpg" alt="" /></div>
+        <div className="wcard c2"><img src="/outfits/men-black-cargo.jpg" alt="" /></div>
+        <div className="wcard c3"><img src="/outfits/women-burgundy-skirt.jpg" alt="" /></div>
+        <span className="wsticker s1">1 piece → 3 looks</span>
+        <span className="wsticker s2"><Icon name="heart" size={14} fill="currentColor" /> Your style</span>
+        <span className="wsticker s3">No shopping</span>
       </div>
-      <div style={{ padding: '28px 24px 0', flex: 1, display: 'flex', flexDirection: 'column' }}>
-        <h1 style={{ font: '400 40px/1.05 var(--serif)', letterSpacing: '-.015em' }}>Find your style<br />in 2 minutes.</h1>
+      <div style={{ padding: '26px 24px 0', flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <h1 className="welcome-title">Find your style<br />in 2 minutes.</h1>
         <p className="j-sub" style={{ marginTop: 12 }}>Swipe a few looks, tick what you own and get your first outfit. No wardrobe upload needed.</p>
         <div style={{ marginTop: 'auto', paddingBottom: 30, display: 'grid', gap: 4 }}>
           <Button onClick={() => go('j/wear')}>Start my Style Journey</Button>
@@ -147,9 +149,9 @@ export function Swipe() {
       </div>
       <div className="swipe-btns">
         <Button variant="secondary" icon={<Icon name="close" size={20} />} onClick={() => decide(false)}>Not for me</Button>
-        <button type="button" className="undo-btn" onClick={undo} disabled={!s.swipes.length} aria-label="Go back to the previous look"><Icon name="undo" size={22} stroke={2} /></button>
         <Button icon={<Icon name="heart" size={20} fill="currentColor" />} onClick={() => decide(true)}>Love it</Button>
       </div>
+      <button type="button" className="undo-link" onClick={undo} disabled={!s.swipes.length} aria-label="Go back to the previous look"><Icon name="back" size={16} stroke={2.2} />Previous look</button>
     </JourneyShell>
   );
 }
@@ -265,7 +267,7 @@ export function Confirm() {
   const [cat, setCat] = useState<Category>('top');
   const k = CATS.find((x) => x.c === cat)!;
   return (
-    <JourneyShell step={3} stepLabel="One piece" footer={<Button onClick={() => { set({ favourite: { id: 'my-piece', name: 'My ' + k.l.toLowerCase(), kind: k.kind, color: C.ink, category: cat, image: s.pendingPhoto ?? undefined } }); go('j/outfit'); }}>Build my outfit</Button>}>
+    <JourneyShell step={3} stepLabel="One piece" footer={<Button onClick={() => { set({ favourite: { id: 'my-piece-' + Date.now(), name: 'My ' + k.l.toLowerCase(), kind: k.kind, color: C.ink, category: cat, image: s.pendingPhoto ?? undefined } }); go('j/outfit'); }}>Build my outfit</Button>}>
       <h2 className="j-title">Is this your piece?</h2>
       <div className="preview">
         <Tag color="lime">✓ Background removed</Tag>
@@ -398,11 +400,27 @@ export function NotForMe() {
 }
 
 /* ================= S11 Saved ================= */
-export function Saved() {
-  const { s, go } = useApp();
+/** "Add it to my wardrobe": stores the current piece in the wardrobe once. */
+export function AddToWardrobe() {
+  const { s, set, showToast } = useApp();
+  const fav = s.favourite;
+  const added = !!fav && s.myPieces.some((p) => p.id === fav.id);
   return (
-    <JourneyShell step={4} stepLabel="Your reward" hideBack
-      footer={<><Button variant="secondary" onClick={() => go('j/streak')}>Plan it in my Planner</Button><Button onClick={() => go('j/level')}>Continue</Button></>}>
+    <Button disabled={!fav || added} icon={added ? <Icon name="check" size={20} stroke={2.4} /> : <Icon name="wardrobe" size={20} />}
+      onClick={() => { if (!fav) return; set((p) => ({ myPieces: [...p.myPieces, fav] })); showToast('Added to your wardrobe'); }}>
+      {added ? 'In your wardrobe' : 'Add it to my wardrobe'}
+    </Button>
+  );
+}
+
+export function Saved() {
+  const { s, go, closeJourney } = useApp();
+  const again = s.journeyDone; // 2nd piece onwards: no swipe, no level screen
+  return (
+    <JourneyShell step={4} stepLabel={again ? 'New looks' : 'Your reward'} hideBack
+      footer={again
+        ? <><AddToWardrobe /><Button variant="text" onClick={closeJourney}>Done</Button></>
+        : <><Button variant="secondary" onClick={() => go('j/streak')}>Plan it in my Planner</Button><Button onClick={() => go('j/level')}>Continue</Button></>}>
       <div className="dark-toast"><span className="ck"><Icon name="check" size={16} stroke={2.6} /></span>Saved to your outfits</div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '20px 0 12px' }}>
         <h2 className="j-title" style={{ margin: 0 }}>{STYLE_LABEL[s.activeStyle]} look</h2>
@@ -415,14 +433,14 @@ export function Saved() {
 
 /* ================= S12 Level ================= */
 export function Level() {
-  const { s, set, go, showToast } = useApp();
+  const { s, set, go } = useApp();
   const lv = levelInfo(s.xp);
   const [w, setW] = useState(0);
   useEffect(() => { set({ journeyDone: true }); const t = setTimeout(() => setW(lv.progress), 120); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const owned = ownedPieces(s).slice(0, 2);
   return (
     <JourneyShell step={4} stepLabel="Your reward" hideBack bg="var(--lavender-tint)"
-      footer={<><Button disabled={s.favInWardrobe} icon={s.favInWardrobe ? <Icon name="check" size={20} stroke={2.4} /> : undefined} onClick={() => { set({ favInWardrobe: true }); showToast('Added to your wardrobe'); }}>{s.favInWardrobe ? 'In your wardrobe' : 'Add it to my wardrobe'}</Button><Button variant="text" onClick={() => go('j/streak')}>See my weekly streak</Button></>}>
+      footer={<><AddToWardrobe /><Button variant="text" onClick={() => go('j/streak')}>See my weekly streak</Button></>}>
       <Confetti />
       <h2 className="j-title pop-in" style={{ fontSize: 42 }}>Level up!</h2>
       <p className="j-sub" style={{ color: 'var(--ink)' }}>You styled 1 piece 3 ways, without buying anything.</p>

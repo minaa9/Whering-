@@ -29,7 +29,7 @@ export interface State {
   granted: string[];
   journeyDone: boolean;
   introSeen: boolean;
-  favInWardrobe: boolean;
+  myPieces: (Piece & { image?: string })[]; // pieces the user added to the wardrobe from the journey
   streakWeeks: number;
   freezes: number;
   homeBannerClosed: boolean;
@@ -70,7 +70,7 @@ const initial = (): State => ({
   granted: [],
   journeyDone: false,
   introSeen: false,
-  favInWardrobe: false,
+  myPieces: [],
   streakWeeks: 1,
   freezes: 1,
   homeBannerClosed: false,

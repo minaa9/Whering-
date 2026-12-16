@@ -12,6 +12,7 @@
   2. **Your basics:** tick the basics you own (white tee, jeans, trainers…).
   3. **Your piece:** snap or upload one piece you never wear → see it styled in **3 different styles** → save a look.
   4. **Your reward:** XP, level-up ("Add it to my wardrobe"), weekly streak, then **"Take a picture"** of yourself wearing the outfit to check today.
+- **Second piece onwards:** the Style Journey shortcut goes straight to "Snap the piece" (no swipe again) → 3 looks → save → "Add it to my wardrobe" / Done. Added pieces are stored in `myPieces` and shown in Wardrobe.
 - **Entry:** on app start, a pop-up "Make your outfit of the day" explains the 4 steps; "Let's go" starts the journey, "Not now" stays on Home.
 - **Alternative paths:** mixed profile (fewer than 3 likes), "an outfit needs 2 pieces" sheet, "Not for me" feedback.
 - **Removed on purpose (keep the flow short):** the "pieces added" recap screen, sample pieces, "Skip for now" and the demo-outfit screen, the "Style your piece 3 more ways" card on the streak screen.
@@ -73,7 +74,8 @@ Checks: `npx tsc -b` (typecheck: `noUnusedLocals` is on, use `import type` for t
 ### Features built
 - **App pages** recreated from the real app: Home (feeds For You / Outfits / Moodboards / Items with All · Wardrobe · Wishlist · Friends only / Outfit Selfies, real photos, small animations), Agenda (week, weather with hourly view), Style (Dress Me, Canvas, Moodboard, 1 Piece), Wardrobe (Items / Looks / Selfies / Lookbooks), My progress.
 - **Style Journey entry point:** lime shortcut on Home with a "NEW" badge and a **custom icon (hanger + 3 growing dots = one piece → many looks)**. The team rejected the 4-point sparkle because it looked "AI"; the sparkle is kept only for the Style tab, as in the real app.
-- **Swipe deck** filtered by "What do you wear" (women 10 cards, men 9, both 10), with a **Not for me / ↶ undo / Love it** button row (undo goes back one card, works several times).
+- **Swipe deck** filtered by "What do you wear" (women 10 cards, men 9, both 10), with **Not for me / Love it** and a small "‹ Previous look" link below to undo.
+- **Welcome screen:** real Whering logo (`public/whering-logo.svg`), floating outfit-photo cards and animated stickers.
 - **XP system (Duolingo-like):** levels Newcomer → Style Explorer → Street Stylist → Style Icon, XP pill in headers, +XP pops, badge sheets, full-screen level-up, daily goal ring, streak modal, confetti.
 - **Weekly streak:** a day is checked **only when an outfit is worn and photographed**. Only today is tappable.
 - **"Take a picture"** button on the Streak screen opens the phone camera directly (`<input type=file capture="user">`; on desktop, a file picker). The photo checks today (+20 XP, "Wore it!" badge, confetti), appears as "Today's fit", in **Wardrobe → Selfies** and first in **Home → Outfit Selfies**.
