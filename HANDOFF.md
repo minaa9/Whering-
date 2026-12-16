@@ -75,7 +75,8 @@ Checks: `npx tsc -b` (typecheck: `noUnusedLocals` is on, use `import type` for t
 - **App pages** recreated from the real app: Home (feeds For You / Outfits / Moodboards / Items with All · Wardrobe · Wishlist · Friends only / Outfit Selfies, real photos, small animations), Agenda (week, weather with hourly view), Style (Dress Me, Canvas, Moodboard, 1 Piece), Wardrobe (Items / Looks / Selfies / Lookbooks), My progress.
 - **Style Journey entry point:** lime shortcut on Home with a "NEW" badge and a **custom icon (hanger + 3 growing dots = one piece → many looks)**. The team rejected the 4-point sparkle because it looked "AI"; the sparkle is kept only for the Style tab, as in the real app.
 - **Swipe deck** filtered by "What do you wear" (women 10 cards, men 9, both 10), with a **Not for me / ↶ (round undo) / Love it** row.
-- **3 styles screen:** pieces shown as a scattered collage, lime ← → arrows (and tabs) to switch style, "Change my basics" sheet to edit owned basics from any style (looks update live).
+- **3 styles screen:** pieces stacked like the app's "Dress me" (tops / bottoms / shoes rows on white), dark square ‹ › arrows (the app's own button style) and tabs to switch style. To change basics, use the back arrow.
+- **Agenda:** shows the weekly streak card (tap → streak screen).
 - **Welcome screen:** real Whering logo (`public/whering-logo.svg`), floating outfit-photo cards and animated stickers.
 - **XP system (Duolingo-like):** levels Newcomer → Style Explorer → Street Stylist → Style Icon, XP pill in headers, +XP pops, badge sheets, full-screen level-up, daily goal ring, streak modal, confetti.
 - **Weekly streak:** a day is checked **only when an outfit is worn and photographed**. Only today is tappable.

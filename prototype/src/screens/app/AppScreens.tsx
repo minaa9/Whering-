@@ -8,6 +8,7 @@ import { Avatar, Button, Chip, Doodles, StatusBar, Tag, TabBar } from '../../ui/
 import { buildLook, levelInfo, ownedPieces, topThree, useApp } from '../../store';
 import { C, THREE } from '../../data';
 import { badge } from '../../xp';
+import { WeekDots } from '../journey/Journey';
 import type { ThreeStyle } from '../../data';
 
 const completion = (n: number) => Math.min(100, 30 + n * 5);
@@ -228,6 +229,10 @@ export function Agenda() {
             <button className="w" onClick={() => setOpen((v) => !v)} aria-expanded={open}><Icon name="cloud" color="#9E9EA3" fill="#C9C9C9" /> <b>11°C</b> <span style={{ color: 'var(--grey-200)' }}>|</span> Feels like 10°C <span style={{ marginLeft: 'auto', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}><Icon name="chevronDown" size={18} /></span></button>
             <button className="f" aria-label="Filters" onClick={() => showToast('Looks adapted to: rain, 11°C, casual day')}><Icon name="sliders" /></button>
           </div>
+          <button className="streak-card" onClick={() => go('j/streak')}>
+            <span className="sc-head"><span className="sc-flame"><Icon name="flame" size={20} fill="currentColor" /></span><b>{s.streakWeeks}-week streak</b><small>{s.wornDays.length}/7 days</small><Icon name="chevronRight" size={18} /></span>
+            <WeekDots />
+          </button>
           {open && <div className="hours rise">{[['9h', 9], ['12h', 12], ['15h', 13], ['18h', 10], ['21h', 8]].map(([h, t]) => <span key={h}><small>{h}</small><Icon name="cloud" size={18} color="#9E9EA3" /><b>{t}°</b></span>)}</div>}
           {look && day === 5 ? (
             <div className="card" style={{ background: 'var(--grey-50)' }}>

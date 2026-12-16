@@ -322,17 +322,27 @@ export function Outfit() {
 }
 
 /* ================= S10 One piece, 3 styles (+ A4) ================= */
+const ROWS: Category[][] = [['top', 'jacket', 'dress'], ['bottom'], ['shoes', 'bag']];
+
 function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolean }) {
   const { s } = useApp();
   const look = buildLook(s, style);
   return (
-    <div className={`look-panel collage${dim ? ' dim' : ''}`} key={style}>
-      {look.slots.slice(0, 5).map((x, i) => {
-        const mine = x.tag === 'Your piece';
+    <div className={`look-panel dressme${dim ? ' dim' : ''}`} key={style}>
+      {ROWS.map((cats, r) => {
+        const row = look.slots.filter((x) => cats.includes(x.category));
+        if (!row.length) return null;
         return (
-          <div key={x.key} className={`cl-item p${i}${mine ? ' mine' : ''}${x.missing ? ' missing' : ''}`} style={{ animationDelay: `${i * 70}ms` }}>
-            {mine && s.favourite?.image ? <img src={s.favourite.image} alt="Your piece" /> : <Garment kind={x.kind} color={x.missing ? '#CFCBD8' : x.color} size={mine ? 112 : 92} />}
-            <span className="cl-tag">{mine ? 'Your piece' : x.missing ? 'Suggested' : x.name}</span>
+          <div key={r} className="dm-row">
+            {row.map((x, i) => {
+              const mine = x.tag === 'Your piece';
+              return (
+                <div key={x.key} className={`dm-item${mine ? ' mine' : ''}${x.missing ? ' missing' : ''}`} style={{ animationDelay: `${(r * 2 + i) * 70}ms` }}>
+                  {mine && s.favourite?.image ? <img src={s.favourite.image} alt="Your piece" /> : <Garment kind={x.kind} color={x.missing ? '#CFCBD8' : x.color} size={x.kind === 'shoe' || x.kind === 'bag' ? 100 : 124} />}
+                  <span className="dm-tag">{mine ? '● Your piece' : x.missing ? 'Suggested' : x.name}</span>
+                </div>
+              );
+            })}
           </div>
         );
       })}
@@ -347,37 +357,7 @@ function StyleTabs({ value, onChange, first }: { value: string; onChange: (v: (t
       <div className="segmented" role="tablist">
         {[...THREE].sort((a, b) => (a === first ? -1 : b === first ? 1 : 0)).map((k) => <button key={k} role="tab" aria-selected={value === k} onClick={() => onChange(k)}>{k}</button>)}
       </div>
-      <p className="first-note"><i />Your style first</p>
     </>
-  );
-}
-
-/** Bottom sheet to change the basics you own, from any style. */
-function BasicsSheet({ onClose }: { onClose: () => void }) {
-  const { s, set } = useApp();
-  const list = BASICS.filter((b) => b.wear.includes(s.wear));
-  return (
-    <div className="sheet-wrap">
-      <div className="scrim" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-label="Change my basics">
-        <div className="grab" />
-        <h3 className="j-title" style={{ fontSize: 26 }}>Change my basics</h3>
-        <p className="j-sub">Tap what you own. Your looks update right away.</p>
-        <div className="basics-mini">
-          {list.map((b) => {
-            const st = s.basics[b.id] ?? 'none';
-            return (
-              <button key={b.id} className="basic" data-state={st} aria-pressed={st !== 'none'} onClick={() => set((p) => ({ basics: { ...p.basics, [b.id]: NEXT[st] } }))}>
-                <span className="g"><Garment kind={b.kind} color={b.color} size={54} /></span>
-                <span className="n">{b.name}</span>
-                <span className="st" key={st}>{ST_LABEL[st]}</span>
-              </button>
-            );
-          })}
-        </div>
-        <Button onClick={onClose}>Done</Button>
-      </div>
-    </div>
   );
 }
 
@@ -387,7 +367,6 @@ export function ThreeStyles() {
   const order = [...THREE].sort((a, b) => (a === first ? -1 : b === first ? 1 : 0));
   const idx = order.indexOf(s.activeStyle);
   const [dir, setDir] = useState<'l' | 'r'>('r');
-  const [editBasics, setEditBasics] = useState(false);
   const step = (d: 1 | -1) => { setDir(d > 0 ? 'r' : 'l'); set({ activeStyle: order[(idx + d + order.length) % order.length] }); };
   const { saveLook, seeStyle } = useApp();
   useEffect(() => { seeStyle(s.activeStyle); }, [s.activeStyle, seeStyle]);
@@ -401,13 +380,11 @@ export function ThreeStyles() {
       <h2 className="j-title">Same piece, 3 new ways</h2>
       <StyleTabs value={s.activeStyle} first={first} onChange={(v) => { setDir(order.indexOf(v) < idx ? 'l' : 'r'); set({ activeStyle: v }); }} />
       <div className={`style-stage from-${dir}`}>
-        <button className="style-arrow left" onClick={() => step(-1)} aria-label={`Previous style: ${order[(idx + 2) % 3]}`}><Icon name="back" size={20} stroke={2.6} /></button>
+        <button className="dark-sq style-arrow left" onClick={() => step(-1)} aria-label={`Previous style: ${order[(idx + 2) % 3]}`}><Icon name="back" size={20} stroke={2.2} /></button>
         <LookPanel style={s.activeStyle} />
-        <button className="style-arrow right" onClick={() => step(1)} aria-label={`Next style: ${order[(idx + 1) % 3]}`}><Icon name="chevronRight" size={20} stroke={2.6} /></button>
+        <button className="dark-sq style-arrow right" onClick={() => step(1)} aria-label={`Next style: ${order[(idx + 1) % 3]}`}><Icon name="chevronRight" size={20} stroke={2.2} /></button>
         <div className="style-dots">{order.map((k) => <i key={k} className={k === s.activeStyle ? 'on' : ''} />)}</div>
       </div>
-      <button className="edit-basics" onClick={() => setEditBasics(true)}><Icon name="wardrobe" size={18} />Change my basics</button>
-      {editBasics && <BasicsSheet onClose={() => setEditBasics(false)} />}
     </JourneyShell>
   );
 }
