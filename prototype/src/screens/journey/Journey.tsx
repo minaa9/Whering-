@@ -8,7 +8,7 @@ import { badge } from '../../xp';
 import { Button, Chip, JourneyShell, StatusBar, Tag, XpChip } from '../../ui/kit';
 import { buildLook, levelInfo, looksFor, ownedPieces, styleWeights, topThree, useApp, TODAY, WEEKDAYS } from '../../store';
 import type { BasicState } from '../../store';
-import { BASICS, C, PROFILE_TITLE, SAMPLES, STYLE_LABEL, THREE, XP } from '../../data';
+import { BASICS, C, PROFILE_TITLE, STYLE_LABEL, THREE, XP } from '../../data';
 import type { Category, Wear } from '../../data';
 
 /* ================= S01 Welcome ================= */
@@ -184,13 +184,14 @@ const NEXT: Record<BasicState, BasicState> = { none: 'owned', owned: 'similar', 
 const ST_LABEL: Record<BasicState, string> = { none: '+ Add', owned: 'I have it', similar: 'Similar' };
 
 export function Basics() {
-  const { s, set, go, minPieces } = useApp();
+  const { s, set, go, minPieces, grant, unlock } = useApp();
   const [sheet, setSheet] = useState(false);
   const list = BASICS.filter((b) => b.wear.includes(s.wear));
   const count = list.filter((b) => (s.basics[b.id] ?? 'none') !== 'none').length;
   const suggestions = list.filter((b) => (s.basics[b.id] ?? 'none') === 'none' && ['straight-jeans', 'white-trainers', 'black-trousers', 'white-tee'].includes(b.id)).slice(0, 3);
   const [picked, setPicked] = useState<string[]>([]);
-  const cont = () => (count >= minPieces ? go('j/added') : (setPicked([]), setSheet(true)));
+  const toFavourite = (n: number) => { grant('basics', n * XP.perPiece, `${n} pieces added`); if (n >= 3) unlock('starter'); go('j/favourite'); };
+  const cont = () => (count >= minPieces ? toFavourite(count) : (setPicked([]), setSheet(true)));
   return (
     <JourneyShell
       step={2} stepLabel="What you own"
@@ -223,7 +224,7 @@ export function Basics() {
                 <Chip key={x.id} tone="outline" selected={picked.includes(x.id)} onClick={() => setPicked((p) => (p.includes(x.id) ? p.filter((y) => y !== x.id) : [...p, x.id]))}>+ {x.name}</Chip>
               ))}
             </div>
-            <Button disabled={count + picked.length < minPieces} onClick={() => { set((p) => ({ basics: { ...p.basics, ...Object.fromEntries(picked.map((id) => [id, 'owned'])) } })); setSheet(false); go('j/added'); }}>Add these</Button>
+            <Button disabled={count + picked.length < minPieces} onClick={() => { set((p) => ({ basics: { ...p.basics, ...Object.fromEntries(picked.map((id) => [id, 'owned'])) } })); setSheet(false); toFavourite(count + picked.length); }}>Add these</Button>
             <Button variant="text" onClick={() => setSheet(false)}>Back to the grid</Button>
           </div>
         </div>
@@ -233,27 +234,6 @@ export function Basics() {
 }
 
 /* ================= S06 Pieces added ================= */
-export function Added() {
-  const { s, go, grant, unlock } = useApp();
-  const owned = ownedPieces(s);
-  useEffect(() => { grant('basics', owned.length * XP.perPiece, `${owned.length} pieces added`); if (owned.length >= 3) unlock('starter'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <JourneyShell step={2} stepLabel="What you own · done" footer={<Button onClick={() => go('j/favourite')}>Add a piece I love</Button>}>
-      <h2 className="j-title">{owned.length} pieces added<br />to your wardrobe</h2>
-      <div className="item-grid" style={{ marginTop: 14 }}>
-        {owned.map((p) => (
-          <div key={p.id} className="item">
-            <Tag color={p.state === 'similar' ? 'lavender' : 'lime'}>{p.state === 'similar' ? 'Similar' : 'Owned'}</Tag>
-            <Garment kind={p.kind} color={p.color} size={p.kind === 'shoe' || p.kind === 'bag' ? 90 : 80} />
-            <span className="n">{p.name}</span>
-          </div>
-        ))}
-      </div>
-      <div style={{ marginTop: 18 }}><XpChip amount={owned.length * XP.perPiece} /></div>
-    </JourneyShell>
-  );
-}
-
 /* ================= S07 Add a favourite piece ================= */
 export function Favourite() {
   const { set, go } = useApp();
@@ -267,20 +247,11 @@ export function Favourite() {
     r.readAsDataURL(f);
   };
   return (
-    <JourneyShell step={3} stepLabel="One piece" footer={<Button variant="secondary" onClick={() => go('j/alt-demo')}>Skip for now</Button>}>
-      <h2 className="j-title">Add a piece you love but never wear</h2>
-      <p className="j-sub">We'll style it 3 ways with what you own.</p>
+    <JourneyShell step={3} stepLabel="One piece">
+      <h2 className="j-title">Snap the piece you never wear.</h2>
       <input ref={file} type="file" accept="image/*" {...(capture ? { capture: 'environment' } : {})} hidden onChange={(e) => onFile(e.target.files?.[0])} />
       <button className="action-card lime" onClick={() => pick(true)}><Icon name="camera" /><span><b>Take a photo</b><small>We cut out the background</small></span></button>
       <button className="action-card" onClick={() => pick(false)}><Icon name="image" /><span><b>Upload from my photos</b><small>A photo you already have</small></span></button>
-      <p className="eyebrow" style={{ margin: '18px 0 10px' }}>Or pick a sample</p>
-      <div className="samples">
-        {SAMPLES.map((p) => (
-          <button key={p.id} className="sample" onClick={() => { set({ favourite: { ...p, isSample: true }, pendingPhoto: null }); go('j/outfit'); }}>
-            <Garment kind={p.kind} color={p.color} size={56} />{p.name}
-          </button>
-        ))}
-      </div>
     </JourneyShell>
   );
 }
@@ -444,14 +415,14 @@ export function Saved() {
 
 /* ================= S12 Level ================= */
 export function Level() {
-  const { s, set, go } = useApp();
+  const { s, set, go, showToast } = useApp();
   const lv = levelInfo(s.xp);
   const [w, setW] = useState(0);
   useEffect(() => { set({ journeyDone: true }); const t = setTimeout(() => setW(lv.progress), 120); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const owned = ownedPieces(s).slice(0, 2);
   return (
     <JourneyShell step={4} stepLabel="Your reward" hideBack bg="var(--lavender-tint)"
-      footer={<><Button onClick={() => go('j/favourite')}>Add another piece</Button><Button variant="text" onClick={() => go('j/streak')}>See my weekly streak</Button></>}>
+      footer={<><Button disabled={s.favInWardrobe} icon={s.favInWardrobe ? <Icon name="check" size={20} stroke={2.4} /> : undefined} onClick={() => { set({ favInWardrobe: true }); showToast('Added to your wardrobe'); }}>{s.favInWardrobe ? 'In your wardrobe' : 'Add it to my wardrobe'}</Button><Button variant="text" onClick={() => go('j/streak')}>See my weekly streak</Button></>}>
       <Confetti />
       <h2 className="j-title pop-in" style={{ fontSize: 42 }}>Level up!</h2>
       <p className="j-sub" style={{ color: 'var(--ink)' }}>You styled 1 piece 3 ways, without buying anything.</p>
@@ -523,17 +494,6 @@ export function Streak() {
         </div>
       )}
       <div style={{ margin: '12px 0 16px' }}><Tag color="lavender" style={{ height: 28, background: 'var(--lavender-light)', fontSize: 12 }}>❄ {s.freezes} freeze left · no guilt</Tag></div>
-      <div className="card" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-        <div style={{ flex: 1 }}>
-          <p className="eyebrow">This week</p>
-          <b style={{ display: 'block', font: '700 16px/1.3 var(--sans)', margin: '6px 0 12px' }}>Style your {s.favourite?.name.toLowerCase() ?? 'favourite piece'} 3 more ways</b>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center', font: '400 12px var(--mono)' }}>
-            {[0, 1, 2].map((i) => <span key={i} style={{ width: 16, height: 16, borderRadius: '50%', background: i < Math.min(3, s.savedLooks.length) ? 'var(--lime)' : 'var(--grey-50)', boxShadow: 'inset 0 0 0 1.2px var(--ink)' }} />)}
-            &nbsp;{Math.min(3, s.savedLooks.length)} of 3
-          </div>
-        </div>
-        {s.favourite && <Garment kind={s.favourite.kind} color={s.favourite.color} size={64} />}
-      </div>
     </JourneyShell>
   );
 }
@@ -556,23 +516,3 @@ export function AltMixed() {
   );
 }
 
-/* ================= A3 Demo outfit ================= */
-export function AltDemo() {
-  const { s, set, go } = useApp();
-  const owned = ownedPieces(s);
-  const base = owned.find((o) => o.category === 'top') ?? owned[0] ?? { ...BASICS[0], state: 'owned' as const };
-  const items = [base, ...owned.filter((o) => o.id !== base.id).slice(0, 2)];
-  return (
-    <JourneyShell step={3} stepLabel="One piece" alt
-      footer={<Button onClick={() => { set({ favourite: { id: base.id, name: base.name, kind: base.kind, color: base.color, category: base.category }, activeStyle: topThree(s) }); go('j/styles'); }}>Continue with this outfit</Button>}>
-      <h2 className="j-title">A first outfit from your basics</h2>
-      <div className="card" style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'center', minHeight: 220, marginTop: 12 }}>
-        {items.map((o) => <div key={o.id} style={{ display: 'grid', placeItems: 'center', gap: 8 }}><Garment kind={o.kind} color={o.color} size={o.kind === 'shoe' ? 76 : 86} /><Tag color="lime">Owned</Tag></div>)}
-      </div>
-      <button className="action-card" style={{ marginTop: 14, background: 'var(--lavender-tint)', boxShadow: 'none' }} onClick={() => go('j/favourite')}>
-        <span style={{ flex: 1 }}><b>Make it yours</b><small>Add one piece you love and we'll style it 3 ways.</small></span>
-        <span className="round-dark"><Icon name="plus" size={20} /></span>
-      </button>
-    </JourneyShell>
-  );
-}

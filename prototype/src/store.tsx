@@ -9,9 +9,9 @@ export type BasicState = 'none' | 'owned' | 'similar';
 
 export type Route =
   | 'home' | 'agenda' | 'style' | 'wardrobe'
-  | 'j/welcome' | 'j/wear' | 'j/swipe' | 'j/profile' | 'j/basics' | 'j/added'
+  | 'j/welcome' | 'j/wear' | 'j/swipe' | 'j/profile' | 'j/basics'
   | 'j/favourite' | 'j/confirm' | 'j/outfit' | 'j/styles' | 'j/saved' | 'j/level' | 'j/streak'
-  | 'j/alt-mixed' | 'j/alt-demo' | 'j/alt-notforme' | 'progress';
+  | 'j/alt-mixed' | 'j/alt-notforme' | 'progress';
 
 export const TAB_ROUTES: Route[] = ['home', 'agenda', 'style', 'wardrobe'];
 
@@ -28,6 +28,8 @@ export interface State {
   xp: number;
   granted: string[];
   journeyDone: boolean;
+  introSeen: boolean;
+  favInWardrobe: boolean;
   streakWeeks: number;
   freezes: number;
   homeBannerClosed: boolean;
@@ -67,6 +69,8 @@ const initial = (): State => ({
   xp: XP.start,
   granted: [],
   journeyDone: false,
+  introSeen: false,
+  favInWardrobe: false,
   streakWeeks: 1,
   freezes: 1,
   homeBannerClosed: false,

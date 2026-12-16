@@ -6,15 +6,15 @@ import { CelebrationHost, XpPops } from './ui/Celebrations';
 import { Progress } from './screens/app/Progress';
 import { Agenda, Home, Style, Wardrobe } from './screens/app/AppScreens';
 import {
-  Added, AltDemo, AltMixed, Basics, Confirm, Favourite, Level, NotForMe, Outfit, Profile, Saved, Streak, Swipe, ThreeStyles, Welcome, WhatWear,
+  AltMixed, Basics, Confirm, Favourite, Level, NotForMe, Outfit, Profile, Saved, Streak, Swipe, ThreeStyles, Welcome, WhatWear,
 } from './screens/journey/Journey';
 import type { ComponentType } from 'react';
 
 const SCREENS: Record<Route, ComponentType> = {
   home: Home, agenda: Agenda, style: Style, wardrobe: Wardrobe,
-  'j/welcome': Welcome, 'j/wear': WhatWear, 'j/swipe': Swipe, 'j/profile': Profile, 'j/basics': Basics, 'j/added': Added,
+  'j/welcome': Welcome, 'j/wear': WhatWear, 'j/swipe': Swipe, 'j/profile': Profile, 'j/basics': Basics,
   'j/favourite': Favourite, 'j/confirm': Confirm, 'j/outfit': Outfit, 'j/styles': ThreeStyles, 'j/saved': Saved,
-  'j/level': Level, 'j/streak': Streak, 'j/alt-mixed': AltMixed, 'j/alt-demo': AltDemo, 'j/alt-notforme': NotForMe, progress: Progress,
+  'j/level': Level, 'j/streak': Streak, 'j/alt-mixed': AltMixed, 'j/alt-notforme': NotForMe, progress: Progress,
 };
 
 /** Scale the 390×844 phone so it always fits the window height (no page scroll). */

@@ -59,7 +59,7 @@ export function Home() {
   const { s, set, go, showToast } = useApp();
   const [feed, setFeed] = useState<Feed>('For You');
   const [scope, setScope] = useState<'all' | ItemScope>('all');
-  const owned = ownedPieces(s).length + (s.favourite ? 1 : 0);
+  const owned = ownedPieces(s).length + (s.favourite && s.favInWardrobe ? 1 : 0);
   const items = FEED_ITEMS.filter((x) => scope === 'all' || x.scope === scope);
   const { likePost } = useApp();
   const [saved, setSaved] = useState<string[]>([]);
@@ -69,6 +69,26 @@ export function Home() {
   const selfies = [...s.selfies.filter((x) => x.shared).map((x) => ({ key: x.id, img: x.image, mine: true, cap: x.caption })), ...SELFIES.map((ph, i) => ({ key: ph, img: ph, mine: false, cap: '', i }))];
   return (
     <div className="screen app-screen">
+      {!s.introSeen && !s.journeyDone && (
+        <div className="sheet-wrap intro">
+          <div className="scrim" onClick={() => set({ introSeen: true })} />
+          <div className="sheet" role="dialog" aria-label="Make your outfit of the day">
+            <div className="grab" />
+            <span className="intro-badge"><Icon name="journey" size={30} stroke={2} /></span>
+            <Tag color="lime" style={{ marginTop: 14 }}>New · Style Journey</Tag>
+            <h3 className="j-title" style={{ fontSize: 30, marginTop: 10 }}>Make your outfit of the day</h3>
+            <p className="j-sub">Get new outfits from clothes you already own. No shopping.</p>
+            <ol className="intro-steps">
+              <li><b>1</b><span><strong>Swipe looks</strong> to find your style</span></li>
+              <li><b>2</b><span><strong>Tick the basics</strong> you already own</span></li>
+              <li><b>3</b><span><strong>Snap one piece</strong> you never wear, we style it 3 ways</span></li>
+              <li><b>4</b><span><strong>Wear it & snap it</strong> to earn XP and keep your streak</span></li>
+            </ol>
+            <Button onClick={() => { set({ introSeen: true }); go('j/wear'); }}>Let's go · 2 min</Button>
+            <Button variant="text" onClick={() => set({ introSeen: true })}>Not now</Button>
+          </div>
+        </div>
+      )}
       <div style={{ background: 'var(--grey-50)' }}><StatusBar /></div>
       <div className="home-head">
         <Avatar size={52} pct={completion(owned)} />
@@ -327,7 +347,7 @@ export function Wardrobe() {
   const setPtab = (t: string) => { setPtabState(t); set({ wardrobeTab: t }); };
   const [cat, setCat] = useState('All');
   const owned = ownedPieces(s);
-  const items = [...(s.favourite ? [{ ...s.favourite, state: 'owned' as const, fav: true }] : []), ...owned.map((o) => ({ ...o, fav: false }))];
+  const items = [...(s.favourite && s.favInWardrobe ? [{ ...s.favourite, state: 'owned' as const, fav: true }] : []), ...owned.map((o) => ({ ...o, fav: false }))];
   const lv = levelInfo(s.xp);
   const filtered = items.filter((i) => cat === 'All' || (cat === 'Tops' && i.category === 'top') || (cat === 'Bottoms' && i.category === 'bottom') || (cat === 'Basics' && !i.fav));
   return (

@@ -10,9 +10,11 @@
 - **Our concept:** **"Style Journey: one piece, many looks."** A short, gamified 4-step journey:
   1. **Your vibe:** swipe outfits (Tinder-style) → you get a style profile.
   2. **Your basics:** tick the basics you own (white tee, jeans, trainers…).
-  3. **Your piece:** add one favourite piece → see it styled in **3 different styles** → save a look.
-  4. **Your reward:** XP, level-up, weekly streak, then **"Take a picture"** of yourself wearing the outfit to check today.
-- **Alternative paths:** mixed profile (fewer than 3 likes), "an outfit needs 2 pieces" sheet, demo outfit (skip), "Not for me" feedback.
+  3. **Your piece:** snap or upload one piece you never wear → see it styled in **3 different styles** → save a look.
+  4. **Your reward:** XP, level-up ("Add it to my wardrobe"), weekly streak, then **"Take a picture"** of yourself wearing the outfit to check today.
+- **Entry:** on app start, a pop-up "Make your outfit of the day" explains the 4 steps; "Let's go" starts the journey, "Not now" stays on Home.
+- **Alternative paths:** mixed profile (fewer than 3 likes), "an outfit needs 2 pieces" sheet, "Not for me" feedback.
+- **Removed on purpose (keep the flow short):** the "pieces added" recap screen, sample pieces, "Skip for now" and the demo-outfit screen, the "Style your piece 3 more ways" card on the streak screen.
 
 ## 2. What's in the repo
 
