@@ -674,3 +674,6 @@ html, body { overflow: hidden; }
 .sc-head small { font: 400 12px var(--mono); color: var(--grey-600); margin-left: auto; }
 .sc-flame { width: 32px; height: 32px; border-radius: 8px; background: var(--grey-50); color: var(--orange); display: flex; align-items: center; justify-content: center; }
 .streak-card .week { margin: 6px 0 4px; background: transparent; padding: 6px 0; }
+.shot *, .shot *::before, .shot *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+.shot .confetti { display: none; }
+.shot .stage { display: flex; justify-content: center; align-items: flex-start; padding: 0; height: 844px; } .shot .device { zoom: 1 !important; width: 390px !important; height: 844px !important; border-radius: 0; box-shadow: none; margin: 0; } .shot body, .shot #root { background: #fff; }

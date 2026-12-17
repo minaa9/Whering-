@@ -214,9 +214,36 @@ export function useApp() {
 }
 
 
+/** ?shot=<route> opens the app on one screen with demo data (used to capture slides). */
+function shotSeed(): { state: State; route: Route } | null {
+  const route = new URLSearchParams(window.location.search).get('shot') as Route | null;
+  if (!route) return null;
+  document.documentElement.classList.add('shot'); // freeze animations at their end state
+  const base = initial();
+  if (route === 'home') return { state: base, route };
+  const liked = ['u5', 'u1', 'u6', 'u2', 'u7', 'l3', 'l4'].map((lookId, i) => ({ lookId, liked: i !== 3 }));
+  const state: State = {
+    ...base,
+    introSeen: true,
+    swipes: route === 'j/swipe' ? [] : liked,
+    basics: route === 'j/basics' ? { 'white-tee': 'owned', 'straight-jeans': 'similar' } : { 'white-tee': 'owned', 'straight-jeans': 'similar', 'white-trainers': 'owned' },
+    favourite: { id: 'my-piece-demo', name: 'My bottom', kind: 'skirt', color: '#242424', category: 'bottom', image: '/outfits/women-burgundy-skirt.jpg' },
+    activeStyle: 'casual',
+    savedLooks: ['j/level', 'j/streak', 'j/saved'].includes(route) ? [{ id: 'look-demo', style: 'casual', pieceId: 'my-piece-demo' }] : [],
+    xp: ['j/level', 'j/streak'].includes(route) ? 136 : 80,
+    badges: ['j/level', 'j/streak'].includes(route) ? ['vibe', 'starter', 'first-look', 'explorer'] : ['vibe', 'starter'],
+    journeyDone: ['j/level', 'j/streak'].includes(route),
+    streakWeeks: 2,
+    wornDays: route === 'j/streak' ? [Math.max(0, TODAY - 1), TODAY] : [],
+    selfies: route === 'j/streak' ? [{ id: 'selfie-demo', image: '/outfits/women-grey-baby-tee.jpg', caption: 'Tucked into jeans, trainers', style: 'casual', day: TODAY, shared: true }] : [],
+  };
+  return { state, route };
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [s, setS] = useState<State>(initial); // fresh demo on every page load
-  const [stack, setStack] = useState<Route[]>(['home']);
+  const [seed] = useState(shotSeed);
+  const [s, setS] = useState<State>(() => seed?.state ?? initial()); // fresh demo on every page load
+  const [stack, setStack] = useState<Route[]>([seed?.route ?? 'home']);
   const [toast, setToast] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const route = stack[stack.length - 1];
