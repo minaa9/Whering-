@@ -238,7 +238,7 @@ export function Agenda() {
             <div className="card" style={{ background: 'var(--grey-50)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}><span className="eyebrow">Saturday · planned</span><Tag color="lavender">{s.savedLooks[s.savedLooks.length - 1].style}</Tag></div>
               <div style={{ display: 'flex', justifyContent: 'center', gap: 14, alignItems: 'center', padding: '22px 0' }}>
-                {look.slots.filter((x) => !x.missing).map((x) => <Garment key={x.key} kind={x.kind} color={x.color} size={70} />)}
+                {look.slots.filter((x) => !x.missing).map((x) => <Garment key={x.key} kind={x.kind} color={x.color} photo={x.photo} size={70} />)}
               </div>
               <p className="body" style={{ textAlign: 'center' }}>{look.caption}</p>
             </div>
@@ -292,14 +292,14 @@ export function Style() {
               {THREE.map((k) => <button key={k} className="style-chip" aria-pressed={style === k} onClick={() => setStyle(k)}>{k}</button>)}
             </div>
             <div className="canvas">
-              <div className="ghost">{present[1] && <Garment kind={present[1].kind} color={present[1].color} size={80} />}</div>
+              <div className="ghost">{present[1] && <Garment kind={present[1].kind} color={present[1].color} photo={present[1].photo} size={80} />}</div>
               <div className="mid">
                 <div className="piece"><span className="pin"><Icon name="pin" size={18} /></span><Garment kind={fav.kind} color={fav.color} size={112} /><span className="your-piece">YOUR PIECE</span></div>
-                {present[0] && <div className="piece"><span className="pin"><Icon name="pin" size={18} /></span><Garment kind={present[0].kind} color={present[0].color} size={110} /></div>}
+                {present[0] && <div className="piece"><span className="pin"><Icon name="pin" size={18} /></span><Garment kind={present[0].kind} color={present[0].color} photo={present[0].photo} size={110} /></div>}
               </div>
               <div>{missing ? (
                 <div className="got-one"><Garment kind={missing.kind} color="#D9D6E0" size={44} />Got one like this?</div>
-              ) : present[2] ? <Garment kind={present[2].kind} color={present[2].color} size={70} /> : null}</div>
+              ) : present[2] ? <Garment kind={present[2].kind} color={present[2].color} photo={present[2].photo} size={70} /> : null}</div>
             </div>
             <p className="caption-mono">{fav.name} + {present.map((p) => 'your ' + p.name.toLowerCase()).join(' + ') || 'your basics'}</p>
             <div style={{ height: 70 }} />
@@ -451,7 +451,7 @@ export function Wardrobe() {
               return (
                 <div key={l.id} className="witem" style={{ height: 190 }}>
                   <Tag color="lavender">{l.style}</Tag>
-                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>{b.slots.filter((x) => !x.missing).slice(0, 3).map((x) => <Garment key={x.key} kind={x.kind} color={x.color} size={44} />)}</div>
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>{b.slots.filter((x) => !x.missing).slice(0, 3).map((x) => <Garment key={x.key} kind={x.kind} color={x.color} photo={x.photo} size={44} />)}</div>
                   <span style={{ fontSize: 11, color: 'var(--grey-600)' }}>{b.caption}</span>
                 </div>
               );

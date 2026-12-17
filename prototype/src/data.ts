@@ -122,28 +122,67 @@ export type ThreeStyle = 'casual' | 'streetwear' | 'chic';
 export const THREE: ThreeStyle[] = ['casual', 'streetwear', 'chic'];
 
 /** What each style adds around the favourite piece, by the piece's category. */
-/** New pieces the app proposes when you explore a style that isn't yours yet (not owned). */
-export const STYLE_IDEAS: Record<ThreeStyle, Partial<Record<Category, { name: string; kind: GarmentKind; color: string }>>> = {
+/** New pieces the app proposes when you explore a style that isn't yours yet (not owned).
+ *  Several options per category: "Other ideas" cycles through them. `women` = only shown for womenswear / both. */
+export interface Idea { name: string; kind: GarmentKind; color: string; photo?: string; women?: boolean }
+const P = (f: string) => `/pieces/${f}.jpg`;
+export const STYLE_IDEAS: Record<ThreeStyle, Partial<Record<Category, Idea[]>>> = {
   casual: {
-    top: { name: 'Grey sweatshirt', kind: 'hoodie', color: '#9E9EA3' },
-    bottom: { name: 'Light-wash jeans', kind: 'jeans', color: C.denim },
-    shoes: { name: 'White sneakers', kind: 'shoe', color: C.white },
-    jacket: { name: 'Denim jacket', kind: 'jacket', color: C.denim },
-    bag: { name: 'Canvas tote', kind: 'bag', color: C.cream },
+    top: [
+      { name: 'Beige long-sleeve', kind: 'tee', color: C.cream, photo: P('top-beige-longsleeve'), women: true },
+      { name: 'Grey sweatshirt', kind: 'hoodie', color: '#9E9EA3' },
+      { name: 'Navy fitted tee', kind: 'tee', color: '#2B2F6B', photo: P('top-navy-tee'), women: true },
+    ],
+    bottom: [
+      { name: 'Light wide-leg jeans', kind: 'jeans', color: C.denim, photo: P('pants-light-wide-jeans') },
+      { name: 'Grey sweatpants', kind: 'jeans', color: '#C9C9CC', photo: P('pants-grey-sweatpants') },
+      { name: 'Cream wide jeans', kind: 'jeans', color: C.cream, photo: P('pants-cream-wide-jeans') },
+    ],
+    shoes: [
+      { name: 'Black terrace trainers', kind: 'shoe', color: C.ink, photo: P('sneakers-black-samba') },
+      { name: 'Cream runners', kind: 'shoe', color: C.cream, photo: P('sneakers-cream-nb530') },
+      { name: 'White low-tops', kind: 'shoe', color: C.white, photo: P('sneakers-white-af1') },
+    ],
+    jacket: [{ name: 'Denim jacket', kind: 'jacket', color: C.denim }],
+    bag: [{ name: 'Canvas tote', kind: 'bag', color: C.cream }],
   },
   streetwear: {
-    top: { name: 'Oversized hoodie', kind: 'hoodie', color: C.ink },
-    bottom: { name: 'Baggy cargo pants', kind: 'jeans', color: C.brown },
-    shoes: { name: 'Chunky trainers', kind: 'shoe', color: C.white },
-    jacket: { name: 'Leather jacket', kind: 'jacket', color: C.brown },
-    bag: { name: 'Crossbody bag', kind: 'bag', color: C.orange },
+    top: [
+      { name: 'Oversized hoodie', kind: 'hoodie', color: C.ink },
+      { name: 'Black long-sleeve', kind: 'tee', color: C.ink, photo: P('top-black-longsleeve') },
+    ],
+    bottom: [
+      { name: 'Black cargo pants', kind: 'jeans', color: C.ink, photo: P('pants-black-cargo') },
+      { name: 'Acid-wash cargo jeans', kind: 'jeans', color: '#4A4A4D', photo: P('pants-acid-grey-cargo') },
+      { name: 'Baggy cargo pants', kind: 'jeans', color: C.brown },
+    ],
+    shoes: [
+      { name: 'Black chunky runners', kind: 'shoe', color: C.ink, photo: P('sneakers-black-nb') },
+      { name: 'Silver runners', kind: 'shoe', color: '#C9C9CC', photo: P('sneakers-silver-asics') },
+      { name: 'White low-tops', kind: 'shoe', color: C.white, photo: P('sneakers-white-af1') },
+    ],
+    jacket: [{ name: 'Leather jacket', kind: 'jacket', color: C.brown }],
+    bag: [{ name: 'Crossbody bag', kind: 'bag', color: C.orange }],
   },
   chic: {
-    top: { name: 'White shirt', kind: 'shirt', color: C.white },
-    bottom: { name: 'Tailored trousers', kind: 'jeans', color: C.ink },
-    shoes: { name: 'Black loafers', kind: 'shoe', color: C.ink },
-    jacket: { name: 'Tailored blazer', kind: 'jacket', color: C.ink },
-    bag: { name: 'Leather shoulder bag', kind: 'bag', color: C.brown },
+    top: [
+      { name: 'Cream cable knit', kind: 'hoodie', color: C.cream, photo: P('top-cream-cable-knit') },
+      { name: 'White shirt', kind: 'shirt', color: C.white },
+      { name: 'Grey knit jumper', kind: 'hoodie', color: '#9E9EA3', photo: P('top-grey-knit') },
+    ],
+    bottom: [
+      { name: 'Tailored trousers', kind: 'jeans', color: C.ink },
+      { name: 'Cream wide trousers', kind: 'jeans', color: C.cream, photo: P('pants-cream-wide-jeans') },
+    ],
+    shoes: [
+      { name: 'Black patent pumps', kind: 'shoe', color: C.ink, photo: P('heels-black-pumps'), women: true },
+      { name: 'Chunky loafers', kind: 'shoe', color: C.ink, photo: P('heels-lug-loafers') },
+      { name: 'Strappy sandals', kind: 'shoe', color: C.ink, photo: P('heels-black-strap-sandals'), women: true },
+      { name: 'Black ankle boots', kind: 'shoe', color: C.ink, photo: P('heels-black-ankle-boots') },
+      { name: 'Platform pumps', kind: 'shoe', color: C.ink, photo: P('heels-platform-pumps'), women: true },
+    ],
+    jacket: [{ name: 'Tailored blazer', kind: 'jacket', color: C.ink }],
+    bag: [{ name: 'Leather shoulder bag', kind: 'bag', color: C.brown }],
   },
 };
 

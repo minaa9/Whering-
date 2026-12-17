@@ -23,6 +23,7 @@ export interface State {
   favourite: (Piece & { image?: string; isSample?: boolean }) | null;
   pendingPhoto: string | null;
   activeStyle: ThreeStyle;
+  ideaShuffle: number; // "Other ideas" on the 3-styles screen
   rejected: Partial<Record<StyleKey, number>>; // weight penalty from "Not for me"
   savedLooks: { id: string; style: ThreeStyle; pieceId: string }[];
   xp: number;
@@ -64,6 +65,7 @@ const initial = (): State => ({
   favourite: null,
   pendingPhoto: null,
   activeStyle: 'streetwear',
+  ideaShuffle: 0,
   rejected: {},
   savedLooks: [],
   xp: XP.start,
@@ -145,6 +147,7 @@ export interface OutfitSlot {
   tag: 'Your piece' | 'Owned' | 'Similar' | 'Suggested' | 'Idea';
   category: Category;
   missing?: boolean;
+  photo?: string;
 }
 
 /** Build a look: favourite + owned items for the categories the style wants. */
@@ -154,12 +157,14 @@ export function buildLook(s: State, style: ThreeStyle, opts: { owned?: boolean }
   // Your own style is built from the basics you own; any other style gets new pieces proposed by the app.
   if (!(opts.owned ?? style === topThree(s))) {
     const slots: OutfitSlot[] = [{ key: fav.id, name: fav.name, kind: fav.kind, color: fav.color, tag: 'Your piece', category: fav.category }];
-    const cats = [...recipe.want.filter((c) => c !== fav.category)];
-    if (fav.category !== 'jacket' && !cats.includes('jacket')) cats.push('jacket');
-    for (const cat of cats.slice(0, 3)) {
-      const idea = STYLE_IDEAS[style][cat];
-      if (idea) slots.push({ key: `idea-${style}-${cat}`, name: idea.name, kind: idea.kind, color: idea.color, tag: 'Idea', category: cat });
-    }
+    // Ideas: what's missing among top / bottom / shoes, plus a layer.
+    const cats = (['top', 'bottom', 'shoes', 'jacket', 'bag'] as Category[]).filter((c) => c !== fav.category && !(fav.category === 'dress' && (c === 'top' || c === 'bottom')));
+    cats.slice(0, 3).forEach((cat, i) => {
+      const list = (STYLE_IDEAS[style][cat] ?? []).filter((x) => !(x.women && s.wear === 'men'));
+      if (!list.length) return;
+      const idea = list[(s.ideaShuffle + i) % list.length];
+      slots.push({ key: `idea-${style}-${cat}-${idea.name}`, name: idea.name, kind: idea.kind, color: idea.color, photo: idea.photo, tag: 'Idea', category: cat });
+    });
     const names = slots.slice(1).map((x) => x.name.toLowerCase());
     return { slots, caption: `Our idea: ${names.join(' + ')}`, ideas: true };
   }

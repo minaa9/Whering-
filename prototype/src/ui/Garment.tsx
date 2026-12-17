@@ -21,7 +21,8 @@ const isLight = (hex: string) => {
 };
 
 /** Flat garment silhouette. `size` = height in px (shoes and bags use width instead). */
-export function Garment({ kind, color, size = 80, dashed = false, title, drawn = false }: { kind: GarmentKind; color: string; size?: number; dashed?: boolean; title?: string; drawn?: boolean }) {
+export function Garment({ kind, color, size = 80, dashed = false, title, drawn = false, photo: own }: { kind: GarmentKind; color: string; size?: number; dashed?: boolean; title?: string; drawn?: boolean; photo?: string }) {
+  if (own && !drawn && !dashed) return <PhotoImg id={own} w={size} h={size} alt={title ?? ''} />;
   const photo = !drawn && !dashed ? GARMENT_PHOTO[`${kind}|${color.toUpperCase()}`] : undefined;
   if (photo) {
     const wide = kind === 'shoe' || kind === 'bag';

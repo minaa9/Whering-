@@ -325,7 +325,7 @@ export function Outfit() {
 const ROWS: Category[][] = [['top', 'jacket', 'dress'], ['bottom'], ['shoes', 'bag']];
 
 function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolean }) {
-  const { s } = useApp();
+  const { s, set } = useApp();
   const look = buildLook(s, style);
   return (
     <div className={`look-panel dressme${dim ? ' dim' : ''}`} key={style}>
@@ -339,7 +339,7 @@ function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolea
               const mine = x.tag === 'Your piece';
               return (
                 <div key={x.key} className={`dm-item${mine ? ' mine' : ''}${x.missing ? ' missing' : ''}`} style={{ animationDelay: `${(r * 2 + i) * 70}ms` }}>
-                  {mine && s.favourite?.image ? <img src={s.favourite.image} alt="Your piece" /> : <Garment kind={x.kind} color={x.missing ? '#CFCBD8' : x.color} size={x.kind === 'shoe' || x.kind === 'bag' ? 84 : 100} />}
+                  {mine && s.favourite?.image ? <img src={s.favourite.image} alt="Your piece" /> : <Garment kind={x.kind} color={x.missing ? '#CFCBD8' : x.color} photo={x.photo} title={x.name} size={x.kind === 'shoe' || x.kind === 'bag' ? 84 : 100} />}
                   <span className="dm-tag">{mine ? '● Your piece' : x.missing ? 'Suggested' : x.tag === 'Idea' ? `✦ ${x.name}` : x.name}</span>
                 </div>
               );
@@ -348,6 +348,7 @@ function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolea
         );
       })}
       <span className="caption">{look.caption}</span>
+      {look.ideas && !dim && <button className="dm-shuffle" onClick={() => set((p) => ({ ideaShuffle: p.ideaShuffle + 1 }))}><Icon name="undo" size={14} stroke={2.2} /> Other ideas</button>}
     </div>
   );
 }

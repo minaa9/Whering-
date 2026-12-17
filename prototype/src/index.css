@@ -683,3 +683,4 @@ html, body { overflow: hidden; }
 .dm-badge.ideas { background: var(--lime); box-shadow: none; }
 .look-panel.dressme { padding-bottom: 14px; }
 .look-panel.dressme .caption { position: static; align-self: center; text-align: center; border-radius: 14px; margin-top: 6px; }
+.dm-shuffle { align-self: center; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; font: 700 12px var(--mono); text-transform: uppercase; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 4px 8px; }
