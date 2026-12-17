@@ -221,7 +221,7 @@ function shotSeed(): { state: State; route: Route } | null {
   document.documentElement.classList.add('shot'); // freeze animations at their end state
   const base = initial();
   if (route === 'home') return { state: base, route };
-  const liked = ['u5', 'u1', 'u6', 'u2', 'u7', 'l3', 'l4'].map((lookId, i) => ({ lookId, liked: i !== 3 }));
+  const liked = ['w2', 'm1', 'w3', 'm3', 'w9', 'w4', 'w1'].map((lookId, i) => ({ lookId, liked: i !== 3 }));
   const state: State = {
     ...base,
     introSeen: true,
