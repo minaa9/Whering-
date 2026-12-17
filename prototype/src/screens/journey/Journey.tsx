@@ -267,7 +267,7 @@ export function Confirm() {
   const [cat, setCat] = useState<Category>('top');
   const k = CATS.find((x) => x.c === cat)!;
   return (
-    <JourneyShell step={3} stepLabel="One piece" footer={<Button onClick={() => { set({ favourite: { id: 'my-piece-' + Date.now(), name: 'My ' + k.l.toLowerCase(), kind: k.kind, color: C.ink, category: cat, image: s.pendingPhoto ?? undefined } }); go('j/outfit'); }}>Build my outfit</Button>}>
+    <JourneyShell step={3} stepLabel="One piece" footer={<Button onClick={() => { set({ favourite: { id: 'my-piece-' + Date.now(), name: 'My ' + k.l.toLowerCase(), kind: k.kind, color: C.ink, category: cat, image: s.pendingPhoto ?? undefined } }); set((p) => ({ activeStyle: topThree(p) })); go('j/styles'); }}>See it in 3 styles</Button>}>
       <h2 className="j-title">Is this your piece?</h2>
       <div className="preview">
         <Tag color="lime">✓ Background removed</Tag>
@@ -284,7 +284,7 @@ export function Confirm() {
 /* ================= S09 Your outfit ================= */
 export function Outfit() {
   const { s, set, go } = useApp();
-  const look = buildLook(s, topThree(s), { owned: true });
+  const look = buildLook(s, topThree(s));
   const fav = s.favourite;
   return (
     <JourneyShell step={3} stepLabel="One piece" footer={<Button onClick={() => { set({ activeStyle: topThree(s) }); go('j/styles'); }}>See it in 3 styles</Button>}>
@@ -329,7 +329,7 @@ function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolea
   const look = buildLook(s, style);
   return (
     <div className={`look-panel dressme${dim ? ' dim' : ''}`} key={style}>
-      <span className={`dm-badge${look.ideas ? ' ideas' : ''}`}>{look.ideas ? '✦ New pieces to try' : '♥ From your wardrobe'}</span>
+      <span className={`dm-badge${look.ideas ? ' ideas' : ''}`}>{look.ideas ? `${look.ideas} new idea${look.ideas > 1 ? 's' : ''} for this style` : '♥ All from your wardrobe'}</span>
       {ROWS.map((cats, r) => {
         const row = look.slots.filter((x) => cats.includes(x.category));
         if (!row.length) return null;
@@ -339,8 +339,9 @@ function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolea
               const mine = x.tag === 'Your piece';
               return (
                 <div key={x.key} className={`dm-item${mine ? ' mine' : ''}${x.missing ? ' missing' : ''}`} style={{ animationDelay: `${(r * 2 + i) * 70}ms` }}>
+                  <span className={`dm-pill ${mine ? 'mine' : x.tag === 'Idea' ? 'idea' : x.tag === 'Similar' ? 'similar' : 'owned'}`}>{mine ? 'Your piece' : x.tag === 'Idea' ? '✦ New idea' : x.tag}</span>
                   {mine && s.favourite?.image ? <img src={s.favourite.image} alt="Your piece" /> : <Garment kind={x.kind} color={x.missing ? '#CFCBD8' : x.color} photo={x.photo} title={x.name} size={x.kind === 'shoe' || x.kind === 'bag' ? 84 : 100} />}
-                  <span className="dm-tag">{mine ? '● Your piece' : x.missing ? 'Suggested' : x.tag === 'Idea' ? `✦ ${x.name}` : x.name}</span>
+                  <span className="dm-tag">{x.name}</span>
                 </div>
               );
             })}
@@ -348,7 +349,7 @@ function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolea
         );
       })}
       <span className="caption">{look.caption}</span>
-      {look.ideas && !dim && <button className="dm-shuffle" onClick={() => set((p) => ({ ideaShuffle: p.ideaShuffle + 1 }))}><Icon name="undo" size={14} stroke={2.2} /> Other ideas</button>}
+      {!dim && <button className="dm-shuffle" onClick={() => set((p) => ({ ideaShuffle: p.ideaShuffle + 1 }))}><Icon name="undo" size={14} stroke={2.2} /> Other combo</button>}
     </div>
   );
 }
@@ -372,6 +373,8 @@ export function ThreeStyles() {
   const step = (d: 1 | -1) => { setDir(d > 0 ? 'r' : 'l'); set({ activeStyle: order[(idx + d + order.length) % order.length] }); };
   const { saveLook, seeStyle } = useApp();
   useEffect(() => { seeStyle(s.activeStyle); }, [s.activeStyle, seeStyle]);
+  // Each style opens on your own clothes first; "Other combo" then cycles.
+  useEffect(() => { set({ ideaShuffle: 0 }); }, [s.activeStyle, set]);
   const save = () => { saveLook(s.activeStyle); go('j/saved'); };
   return (
     <JourneyShell step={3} stepLabel="One piece"

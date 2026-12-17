@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  BASICS, EXTRA_LOOKS, LEVELS, LOOKS, MIN_LIKES, MIN_PIECES, SWIPES, STYLE_IDEAS, STYLE_RECIPES, XP,
+  BASICS, EXTRA_LOOKS, LEVELS, LOOKS, MIN_LIKES, MIN_PIECES, SWIPES, BASIC_STYLES, CATALOG, XP,
 } from './data';
-import type { Category, Look, Piece, StyleKey, ThreeStyle, Wear } from './data';
+import type { Category, Look, Piece, StyledPiece, StyleKey, ThreeStyle, Wear } from './data';
 
 export type BasicState = 'none' | 'owned' | 'similar';
 
@@ -150,49 +150,36 @@ export interface OutfitSlot {
   photo?: string;
 }
 
-/** Build a look: favourite + owned items for the categories the style wants. */
-export function buildLook(s: State, style: ThreeStyle, opts: { owned?: boolean } = {}): { slots: OutfitSlot[]; caption: string; ideas: boolean } {
+/** Build a look in one style: your piece + real pieces that fit that style.
+ *  Your own clothes come first; when you own nothing that fits, the app suggests a real piece (tag "Idea").
+ *  Womenswear-only pieces (heels, skirts…) are never shown for menswear. */
+export function buildLook(s: State, style: ThreeStyle): { slots: OutfitSlot[]; caption: string; ideas: number } {
   const fav = s.favourite ?? { id: 'demo', name: 'White tee', kind: 'tee', color: '#FFFFFF', category: 'top' as Category };
-  const recipe = STYLE_RECIPES[style][fav.category];
-  // Your own style is built from the basics you own; any other style gets new pieces proposed by the app.
-  if (!(opts.owned ?? style === topThree(s))) {
-    const slots: OutfitSlot[] = [{ key: fav.id, name: fav.name, kind: fav.kind, color: fav.color, tag: 'Your piece', category: fav.category }];
-    // Ideas: what's missing among top / bottom / shoes, plus a layer.
-    const cats = (['top', 'bottom', 'shoes', 'jacket', 'bag'] as Category[]).filter((c) => c !== fav.category && !(fav.category === 'dress' && (c === 'top' || c === 'bottom')));
-    cats.slice(0, 3).forEach((cat, i) => {
-      const list = (STYLE_IDEAS[style][cat] ?? []).filter((x) => !(x.women && s.wear === 'men'));
-      if (!list.length) return;
-      const idea = list[(s.ideaShuffle + i) % list.length];
-      slots.push({ key: `idea-${style}-${cat}-${idea.name}`, name: idea.name, kind: idea.kind, color: idea.color, photo: idea.photo, tag: 'Idea', category: cat });
-    });
-    const names = slots.slice(1).map((x) => x.name.toLowerCase());
-    return { slots, caption: `Our idea: ${names.join(' + ')}`, ideas: true };
-  }
-  const owned = ownedPieces(s);
   const slots: OutfitSlot[] = [{ key: fav.id, name: fav.name, kind: fav.kind, color: fav.color, tag: 'Your piece', category: fav.category }];
-  for (const cat of recipe.want) {
-    const pick = pickFor(owned, cat, style, slots.map((x) => x.key));
-    if (pick) slots.push({ key: pick.id, name: pick.name, kind: pick.kind, color: pick.color, tag: pick.state === 'similar' ? 'Similar' : 'Owned', category: cat, photo: pick.photo });
-    else {
-      const base = BASICS.find((b) => b.category === cat);
-      if (base) slots.push({ key: 'missing-' + cat, name: base.name, kind: base.kind, color: '#D9D6E0', tag: 'Suggested', category: cat, missing: true });
-    }
-  }
-  if (recipe.extra) slots.push({ key: 'extra-' + style, name: recipe.extra.name, kind: recipe.extra.kind, color: recipe.extra.color, tag: 'Suggested', category: 'top', missing: true });
-  return { slots, caption: recipe.caption, ideas: false };
+  const fits = (styles: ThreeStyle[], women?: boolean) => styles.includes(style) && !(women && s.wear === 'men');
+  const basics = BASICS.filter((b) => b.wear.includes(s.wear) && BASIC_STYLES[b.id] && fits(BASIC_STYLES[b.id].styles, BASIC_STYLES[b.id].women));
+  const owned = basics.filter((b) => s.basics[b.id] && s.basics[b.id] !== 'none');
+  const others = [...basics.filter((b) => !owned.includes(b)), ...CATALOG.filter((c) => fits(c.styles, c.women))];
+  const core: Category[] = fav.category === 'dress' ? ['shoes'] : (['top', 'bottom', 'shoes'] as Category[]).filter((c) => c !== fav.category);
+  const layer: Partial<Record<ThreeStyle, Category>> = { casual: 'jacket', streetwear: 'jacket', chic: 'bag' };
+  const cats = [...core, ...(layer[style] && layer[style] !== fav.category ? [layer[style]!] : [])];
+  cats.forEach((cat, i) => {
+    // Pieces typical of this style (listed first in their styles) come before the others.
+    const primary = (p: Piece) => ((BASIC_STYLES[p.id]?.styles ?? (p as StyledPiece).styles ?? [])[0] === style ? 0 : 1);
+    const byStyle = (a: Piece, b: Piece) => primary(a) - primary(b);
+    const mine = owned.filter((p) => p.category === cat).sort(byStyle);
+    const pool = [...mine, ...others.filter((p) => p.category === cat).sort(byStyle)];
+    if (!pool.length) return;
+    // The layer (jacket / bag) is only added when you own one, so looks stay simple.
+    if (!core.includes(cat) && !mine.length) return;
+    const pick = pool[(s.ideaShuffle + (s.ideaShuffle ? i : 0)) % pool.length];
+    const state = s.basics[pick.id];
+    const isMine = mine.includes(pick as (typeof mine)[number]);
+    slots.push({ key: pick.id, name: pick.name, kind: pick.kind, color: pick.color, photo: pick.photo, category: cat, tag: !isMine ? 'Idea' : state === 'similar' ? 'Similar' : 'Owned' });
+  });
+  const caption = slots.slice(1).map((x) => x.name).join(' + ');
+  return { slots, caption: caption.charAt(0).toUpperCase() + caption.slice(1).toLowerCase(), ideas: slots.filter((x) => x.tag === 'Idea').length };
 }
-
-function pickFor(owned: (Piece & { state: BasicState })[], cat: Category, style: ThreeStyle, exclude: string[]) {
-  const pool = owned.filter((p) => p.category === cat && !exclude.includes(p.id));
-  if (!pool.length) return null;
-  const pref: Record<ThreeStyle, string[]> = {
-    casual: ['straight-jeans', 'white-tee', 'white-trainers', 'denim-jacket'],
-    streetwear: ['cargo-trousers', 'black-hoodie', 'black-sneakers', 'straight-jeans', 'white-trainers'],
-    chic: ['black-trousers', 'shoulder-bag', 'black-longsleeve', 'grey-knit', 'black-heels', 'ankle-boots', 'midi-skirt'],
-  };
-  return [...pool].sort((a, b) => rank(pref[style], a.id) - rank(pref[style], b.id))[0];
-}
-const rank = (list: string[], id: string) => { const i = list.indexOf(id); return i < 0 ? 99 : i; };
 
 /* ---------- context ---------- */
 

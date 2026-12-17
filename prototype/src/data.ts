@@ -132,69 +132,42 @@ export type ThreeStyle = 'casual' | 'streetwear' | 'chic';
 export const THREE: ThreeStyle[] = ['casual', 'streetwear', 'chic'];
 
 /** What each style adds around the favourite piece, by the piece's category. */
-/** New pieces the app proposes when you explore a style that isn't yours yet (not owned).
- *  Several options per category: "Other ideas" cycles through them. `women` = only shown for womenswear / both. */
-export interface Idea { name: string; kind: GarmentKind; color: string; photo?: string; women?: boolean }
-const P = (f: string) => `/pieces/${f}.jpg`;
-export const STYLE_IDEAS: Record<ThreeStyle, Partial<Record<Category, Idea[]>>> = {
-  casual: {
-    top: [
-      { name: 'Beige long-sleeve', kind: 'tee', color: C.cream, photo: P('top-beige-longsleeve'), women: true },
-      { name: 'Grey sweatshirt', kind: 'hoodie', color: '#9E9EA3' },
-      { name: 'Navy fitted tee', kind: 'tee', color: '#2B2F6B', photo: P('top-navy-tee'), women: true },
-    ],
-    bottom: [
-      { name: 'Light wide-leg jeans', kind: 'jeans', color: C.denim, photo: P('pants-light-wide-jeans') },
-      { name: 'Grey sweatpants', kind: 'jeans', color: '#C9C9CC', photo: P('pants-grey-sweatpants') },
-      { name: 'Cream wide jeans', kind: 'jeans', color: C.cream, photo: P('pants-cream-wide-jeans') },
-    ],
-    shoes: [
-      { name: 'Black terrace trainers', kind: 'shoe', color: C.ink, photo: P('sneakers-black-samba') },
-      { name: 'Cream runners', kind: 'shoe', color: C.cream, photo: P('sneakers-cream-nb530') },
-      { name: 'White low-tops', kind: 'shoe', color: C.white, photo: P('sneakers-white-af1') },
-    ],
-    jacket: [{ name: 'Denim jacket', kind: 'jacket', color: C.denim }],
-    bag: [{ name: 'Canvas tote', kind: 'bag', color: C.cream }],
-  },
-  streetwear: {
-    top: [
-      { name: 'Oversized hoodie', kind: 'hoodie', color: C.ink },
-      { name: 'Black long-sleeve', kind: 'tee', color: C.ink, photo: P('top-black-longsleeve') },
-    ],
-    bottom: [
-      { name: 'Black cargo pants', kind: 'jeans', color: C.ink, photo: P('pants-black-cargo') },
-      { name: 'Acid-wash cargo jeans', kind: 'jeans', color: '#4A4A4D', photo: P('pants-acid-grey-cargo') },
-      { name: 'Baggy cargo pants', kind: 'jeans', color: C.brown },
-    ],
-    shoes: [
-      { name: 'Black chunky runners', kind: 'shoe', color: C.ink, photo: P('sneakers-black-nb') },
-      { name: 'Silver runners', kind: 'shoe', color: '#C9C9CC', photo: P('sneakers-silver-asics') },
-      { name: 'White low-tops', kind: 'shoe', color: C.white, photo: P('sneakers-white-af1') },
-    ],
-    jacket: [{ name: 'Leather jacket', kind: 'jacket', color: C.brown }],
-    bag: [{ name: 'Crossbody bag', kind: 'bag', color: C.orange }],
-  },
-  chic: {
-    top: [
-      { name: 'Cream cable knit', kind: 'hoodie', color: C.cream, photo: P('top-cream-cable-knit') },
-      { name: 'White shirt', kind: 'shirt', color: C.white },
-      { name: 'Grey knit jumper', kind: 'hoodie', color: '#9E9EA3', photo: P('top-grey-knit') },
-    ],
-    bottom: [
-      { name: 'Tailored trousers', kind: 'jeans', color: C.ink },
-      { name: 'Cream wide trousers', kind: 'jeans', color: C.cream, photo: P('pants-cream-wide-jeans') },
-    ],
-    shoes: [
-      { name: 'Black patent pumps', kind: 'shoe', color: C.ink, photo: P('heels-black-pumps'), women: true },
-      { name: 'Chunky loafers', kind: 'shoe', color: C.ink, photo: P('heels-lug-loafers') },
-      { name: 'Strappy sandals', kind: 'shoe', color: C.ink, photo: P('heels-black-strap-sandals'), women: true },
-      { name: 'Black ankle boots', kind: 'shoe', color: C.ink, photo: P('heels-black-ankle-boots') },
-      { name: 'Platform pumps', kind: 'shoe', color: C.ink, photo: P('heels-platform-pumps'), women: true },
-    ],
-    jacket: [{ name: 'Tailored blazer', kind: 'jacket', color: C.ink }],
-    bag: [{ name: 'Leather shoulder bag', kind: 'bag', color: C.brown }],
-  },
+/** Which styles each piece belongs to, and whether it's womenswear only. Used to build the 3 styles. */
+export interface StyledPiece extends Piece { styles: ThreeStyle[]; women?: boolean }
+const S = (styles: ThreeStyle[], women?: boolean) => ({ styles, women });
+export const BASIC_STYLES: Record<string, { styles: ThreeStyle[]; women?: boolean }> = {
+  'white-tee': S(['casual', 'streetwear', 'chic']),
+  'black-longsleeve': S(['chic', 'streetwear'], true),
+  'grey-knit': S(['casual', 'chic']),
+  'black-hoodie': S(['streetwear', 'casual']),
+  'straight-jeans': S(['casual', 'streetwear']),
+  'cream-jeans': S(['casual', 'chic']),
+  'black-trousers': S(['chic']),
+  'cargo-trousers': S(['streetwear']),
+  'midi-skirt': S(['chic'], true),
+  'white-trainers': S(['casual', 'streetwear']),
+  'black-sneakers': S(['streetwear', 'casual']),
+  'black-heels': S(['chic'], true),
+  'ankle-boots': S(['chic']),
+  'denim-jacket': S(['casual']),
+  'shoulder-bag': S(['chic'], true),
 };
+const PX = (f: string) => `/pieces/${f}.jpg`;
+/** Extra real pieces the app can suggest (cut out from the team's boards). */
+export const CATALOG: StyledPiece[] = [
+  { id: 'c-beige-longsleeve', name: 'Beige long-sleeve', kind: 'tee', color: C.cream, category: 'top', photo: PX('top-beige-longsleeve'), ...S(['casual', 'chic'], true) },
+  { id: 'c-cable-knit', name: 'Cream cable knit', kind: 'hoodie', color: C.cream, category: 'top', photo: PX('top-cream-cable-knit'), ...S(['chic', 'casual']) },
+  { id: 'c-navy-tee', name: 'Navy fitted tee', kind: 'tee', color: '#2B2F6B', category: 'top', photo: PX('top-navy-tee'), ...S(['casual'], true) },
+  { id: 'c-grey-sweatpants', name: 'Grey sweatpants', kind: 'jeans', color: '#C9C9CC', category: 'bottom', photo: PX('pants-grey-sweatpants'), ...S(['casual', 'streetwear']) },
+  { id: 'c-acid-cargo', name: 'Acid-wash cargo jeans', kind: 'jeans', color: '#4A4A4D', category: 'bottom', photo: PX('pants-acid-grey-cargo'), ...S(['streetwear']) },
+  { id: 'c-black-runners', name: 'Black chunky runners', kind: 'shoe', color: C.ink, category: 'shoes', photo: PX('sneakers-black-nb'), ...S(['streetwear']) },
+  { id: 'c-silver-runners', name: 'Silver runners', kind: 'shoe', color: '#C9C9CC', category: 'shoes', photo: PX('sneakers-silver-asics'), ...S(['streetwear']) },
+  { id: 'c-cream-runners', name: 'Cream runners', kind: 'shoe', color: C.cream, category: 'shoes', photo: PX('sneakers-cream-nb530'), ...S(['casual']) },
+  { id: 'c-loafers', name: 'Chunky loafers', kind: 'shoe', color: C.ink, category: 'shoes', photo: PX('heels-lug-loafers'), ...S(['chic']) },
+  { id: 'c-strap-sandals', name: 'Strappy sandals', kind: 'shoe', color: C.ink, category: 'shoes', photo: PX('heels-black-strap-sandals'), ...S(['chic'], true) },
+  { id: 'c-platform-pumps', name: 'Platform pumps', kind: 'shoe', color: C.ink, category: 'shoes', photo: PX('heels-platform-pumps'), ...S(['chic'], true) },
+  { id: 'c-leather-jacket', name: 'Leather jacket', kind: 'jacket', color: C.brown, category: 'jacket', ...S(['streetwear']) },
+];
 
 export const STYLE_RECIPES: Record<ThreeStyle, Record<Category, { want: Category[]; caption: string; extra?: { kind: GarmentKind; color: string; name: string } }>> = {
   casual: {
