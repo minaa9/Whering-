@@ -1,6 +1,6 @@
 // Mock data for the Style Journey prototype. No backend.
 
-export type GarmentKind = 'tee' | 'tank' | 'hoodie' | 'jeans' | 'skirt' | 'jacket' | 'shoe' | 'bag';
+export type GarmentKind = 'tee' | 'shirt' | 'tank' | 'hoodie' | 'jeans' | 'skirt' | 'jacket' | 'shoe' | 'bag';
 export type Category = 'top' | 'bottom' | 'dress' | 'shoes' | 'jacket' | 'bag';
 export type StyleKey = 'casual' | 'streetwear' | 'minimal' | 'chic';
 export type Wear = 'women' | 'men' | 'both';
@@ -122,6 +122,31 @@ export type ThreeStyle = 'casual' | 'streetwear' | 'chic';
 export const THREE: ThreeStyle[] = ['casual', 'streetwear', 'chic'];
 
 /** What each style adds around the favourite piece, by the piece's category. */
+/** New pieces the app proposes when you explore a style that isn't yours yet (not owned). */
+export const STYLE_IDEAS: Record<ThreeStyle, Partial<Record<Category, { name: string; kind: GarmentKind; color: string }>>> = {
+  casual: {
+    top: { name: 'Grey sweatshirt', kind: 'hoodie', color: '#9E9EA3' },
+    bottom: { name: 'Light-wash jeans', kind: 'jeans', color: C.denim },
+    shoes: { name: 'White sneakers', kind: 'shoe', color: C.white },
+    jacket: { name: 'Denim jacket', kind: 'jacket', color: C.denim },
+    bag: { name: 'Canvas tote', kind: 'bag', color: C.cream },
+  },
+  streetwear: {
+    top: { name: 'Oversized hoodie', kind: 'hoodie', color: C.ink },
+    bottom: { name: 'Baggy cargo pants', kind: 'jeans', color: C.brown },
+    shoes: { name: 'Chunky trainers', kind: 'shoe', color: C.white },
+    jacket: { name: 'Leather jacket', kind: 'jacket', color: C.brown },
+    bag: { name: 'Crossbody bag', kind: 'bag', color: C.orange },
+  },
+  chic: {
+    top: { name: 'White shirt', kind: 'shirt', color: C.white },
+    bottom: { name: 'Tailored trousers', kind: 'jeans', color: C.ink },
+    shoes: { name: 'Black loafers', kind: 'shoe', color: C.ink },
+    jacket: { name: 'Tailored blazer', kind: 'jacket', color: C.ink },
+    bag: { name: 'Leather shoulder bag', kind: 'bag', color: C.brown },
+  },
+};
+
 export const STYLE_RECIPES: Record<ThreeStyle, Record<Category, { want: Category[]; caption: string; extra?: { kind: GarmentKind; color: string; name: string } }>> = {
   casual: {
     top: { want: ['bottom', 'shoes'], caption: 'Tucked into jeans, trainers' },

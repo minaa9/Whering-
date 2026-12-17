@@ -654,7 +654,7 @@ html, body { overflow: hidden; }
 .look-panel.dressme { display: flex; flex-direction: column; justify-content: space-evenly; align-items: stretch; gap: 6px; min-height: 400px; padding: 14px 52px 54px; background: #fff; }
 .dm-row { display: flex; justify-content: center; align-items: flex-end; gap: 18px; }
 .dm-item { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: dmin .45s var(--ease) both; }
-.dm-item img { width: 120px; height: 120px; object-fit: contain; border-radius: 8px; }
+.dm-item img { width: 104px; height: 104px; object-fit: contain; border-radius: 8px; }
 .dm-tag { font: 400 11px var(--mono); color: var(--grey-600); white-space: nowrap; }
 .dm-item.mine .dm-tag { color: var(--ink); font-weight: 700; }
 .dm-item.missing { opacity: .55; }
@@ -677,3 +677,9 @@ html, body { overflow: hidden; }
 .shot *, .shot *::before, .shot *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
 .shot .confetti { display: none; }
 .shot .stage { display: flex; justify-content: center; align-items: flex-start; padding: 0; height: 844px; } .shot .device { zoom: 1 !important; width: 390px !important; height: 844px !important; border-radius: 0; box-shadow: none; margin: 0; } .shot body, .shot #root { background: #fff; }
+
+/* 3 styles: your style vs the app's ideas */
+.dm-badge { align-self: center; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 6px 12px; font: 700 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; background: var(--grey-50); color: var(--ink); box-shadow: inset 0 0 0 1px var(--grey-100); margin-bottom: 4px; }
+.dm-badge.ideas { background: var(--lime); box-shadow: none; }
+.look-panel.dressme { padding-bottom: 14px; }
+.look-panel.dressme .caption { position: static; align-self: center; text-align: center; border-radius: 14px; margin-top: 6px; }

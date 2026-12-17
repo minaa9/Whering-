@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  BASICS, EXTRA_LOOKS, LEVELS, LOOKS, MIN_LIKES, MIN_PIECES, SWIPES, STYLE_RECIPES, XP,
+  BASICS, EXTRA_LOOKS, LEVELS, LOOKS, MIN_LIKES, MIN_PIECES, SWIPES, STYLE_IDEAS, STYLE_RECIPES, XP,
 } from './data';
 import type { Category, Look, Piece, StyleKey, ThreeStyle, Wear } from './data';
 
@@ -142,15 +142,27 @@ export interface OutfitSlot {
   name: string;
   kind: Piece['kind'];
   color: string;
-  tag: 'Your piece' | 'Owned' | 'Similar' | 'Suggested';
+  tag: 'Your piece' | 'Owned' | 'Similar' | 'Suggested' | 'Idea';
   category: Category;
   missing?: boolean;
 }
 
 /** Build a look: favourite + owned items for the categories the style wants. */
-export function buildLook(s: State, style: ThreeStyle): { slots: OutfitSlot[]; caption: string } {
+export function buildLook(s: State, style: ThreeStyle, opts: { owned?: boolean } = {}): { slots: OutfitSlot[]; caption: string; ideas: boolean } {
   const fav = s.favourite ?? { id: 'demo', name: 'White tee', kind: 'tee', color: '#FFFFFF', category: 'top' as Category };
   const recipe = STYLE_RECIPES[style][fav.category];
+  // Your own style is built from the basics you own; any other style gets new pieces proposed by the app.
+  if (!(opts.owned ?? style === topThree(s))) {
+    const slots: OutfitSlot[] = [{ key: fav.id, name: fav.name, kind: fav.kind, color: fav.color, tag: 'Your piece', category: fav.category }];
+    const cats = [...recipe.want.filter((c) => c !== fav.category)];
+    if (fav.category !== 'jacket' && !cats.includes('jacket')) cats.push('jacket');
+    for (const cat of cats.slice(0, 3)) {
+      const idea = STYLE_IDEAS[style][cat];
+      if (idea) slots.push({ key: `idea-${style}-${cat}`, name: idea.name, kind: idea.kind, color: idea.color, tag: 'Idea', category: cat });
+    }
+    const names = slots.slice(1).map((x) => x.name.toLowerCase());
+    return { slots, caption: `Our idea: ${names.join(' + ')}`, ideas: true };
+  }
   const owned = ownedPieces(s);
   const slots: OutfitSlot[] = [{ key: fav.id, name: fav.name, kind: fav.kind, color: fav.color, tag: 'Your piece', category: fav.category }];
   for (const cat of recipe.want) {
@@ -162,7 +174,7 @@ export function buildLook(s: State, style: ThreeStyle): { slots: OutfitSlot[]; c
     }
   }
   if (recipe.extra) slots.push({ key: 'extra-' + style, name: recipe.extra.name, kind: recipe.extra.kind, color: recipe.extra.color, tag: 'Suggested', category: 'top', missing: true });
-  return { slots, caption: recipe.caption };
+  return { slots, caption: recipe.caption, ideas: false };
 }
 
 function pickFor(owned: (Piece & { state: BasicState })[], cat: Category, style: ThreeStyle, exclude: string[]) {

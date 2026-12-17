@@ -284,7 +284,7 @@ export function Confirm() {
 /* ================= S09 Your outfit ================= */
 export function Outfit() {
   const { s, set, go } = useApp();
-  const look = buildLook(s, 'casual');
+  const look = buildLook(s, topThree(s), { owned: true });
   const fav = s.favourite;
   return (
     <JourneyShell step={3} stepLabel="One piece" footer={<Button onClick={() => { set({ activeStyle: topThree(s) }); go('j/styles'); }}>See it in 3 styles</Button>}>
@@ -329,6 +329,7 @@ function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolea
   const look = buildLook(s, style);
   return (
     <div className={`look-panel dressme${dim ? ' dim' : ''}`} key={style}>
+      <span className={`dm-badge${look.ideas ? ' ideas' : ''}`}>{look.ideas ? '✦ New pieces to try' : '♥ From your wardrobe'}</span>
       {ROWS.map((cats, r) => {
         const row = look.slots.filter((x) => cats.includes(x.category));
         if (!row.length) return null;
@@ -338,8 +339,8 @@ function LookPanel({ style, dim }: { style: (typeof THREE)[number]; dim?: boolea
               const mine = x.tag === 'Your piece';
               return (
                 <div key={x.key} className={`dm-item${mine ? ' mine' : ''}${x.missing ? ' missing' : ''}`} style={{ animationDelay: `${(r * 2 + i) * 70}ms` }}>
-                  {mine && s.favourite?.image ? <img src={s.favourite.image} alt="Your piece" /> : <Garment kind={x.kind} color={x.missing ? '#CFCBD8' : x.color} size={x.kind === 'shoe' || x.kind === 'bag' ? 100 : 124} />}
-                  <span className="dm-tag">{mine ? '● Your piece' : x.missing ? 'Suggested' : x.name}</span>
+                  {mine && s.favourite?.image ? <img src={s.favourite.image} alt="Your piece" /> : <Garment kind={x.kind} color={x.missing ? '#CFCBD8' : x.color} size={x.kind === 'shoe' || x.kind === 'bag' ? 84 : 100} />}
+                  <span className="dm-tag">{mine ? '● Your piece' : x.missing ? 'Suggested' : x.tag === 'Idea' ? `✦ ${x.name}` : x.name}</span>
                 </div>
               );
             })}
