@@ -172,7 +172,7 @@ export function buildLook(s: State, style: ThreeStyle, opts: { owned?: boolean }
   const slots: OutfitSlot[] = [{ key: fav.id, name: fav.name, kind: fav.kind, color: fav.color, tag: 'Your piece', category: fav.category }];
   for (const cat of recipe.want) {
     const pick = pickFor(owned, cat, style, slots.map((x) => x.key));
-    if (pick) slots.push({ key: pick.id, name: pick.name, kind: pick.kind, color: pick.color, tag: pick.state === 'similar' ? 'Similar' : 'Owned', category: cat });
+    if (pick) slots.push({ key: pick.id, name: pick.name, kind: pick.kind, color: pick.color, tag: pick.state === 'similar' ? 'Similar' : 'Owned', category: cat, photo: pick.photo });
     else {
       const base = BASICS.find((b) => b.category === cat);
       if (base) slots.push({ key: 'missing-' + cat, name: base.name, kind: base.kind, color: '#D9D6E0', tag: 'Suggested', category: cat, missing: true });
@@ -187,8 +187,8 @@ function pickFor(owned: (Piece & { state: BasicState })[], cat: Category, style:
   if (!pool.length) return null;
   const pref: Record<ThreeStyle, string[]> = {
     casual: ['straight-jeans', 'white-tee', 'white-trainers', 'denim-jacket'],
-    streetwear: ['straight-jeans', 'black-hoodie', 'white-trainers', 'cargo-trousers'],
-    chic: ['black-trousers', 'shoulder-bag', 'black-tank', 'midi-skirt'],
+    streetwear: ['cargo-trousers', 'black-hoodie', 'black-sneakers', 'straight-jeans', 'white-trainers'],
+    chic: ['black-trousers', 'shoulder-bag', 'black-longsleeve', 'grey-knit', 'black-heels', 'ankle-boots', 'midi-skirt'],
   };
   return [...pool].sort((a, b) => rank(pref[style], a.id) - rank(pref[style], b.id))[0];
 }

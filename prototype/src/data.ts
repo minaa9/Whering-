@@ -23,20 +23,30 @@ export interface Piece {
   kind: GarmentKind;
   color: string;
   category: Category;
+  photo?: string;
 }
 
+const PC = (f: string) => `/pieces/${f}.jpg`;
 export const BASICS: (Piece & { wear: Wear[] })[] = [
+  // Tops
   { id: 'white-tee', name: 'White tee', kind: 'tee', color: C.white, category: 'top', wear: ['women', 'men', 'both'] },
-  { id: 'straight-jeans', name: 'Straight jeans', kind: 'jeans', color: C.denim, category: 'bottom', wear: ['women', 'men', 'both'] },
+  { id: 'black-longsleeve', name: 'Black long-sleeve', kind: 'tee', color: C.ink, category: 'top', photo: PC('top-black-longsleeve'), wear: ['women', 'both'] },
+  { id: 'grey-knit', name: 'Grey knit jumper', kind: 'hoodie', color: '#9E9EA3', category: 'top', photo: PC('top-grey-knit'), wear: ['women', 'men', 'both'] },
   { id: 'black-hoodie', name: 'Black hoodie', kind: 'hoodie', color: C.ink, category: 'top', wear: ['women', 'men', 'both'] },
-  { id: 'white-trainers', name: 'White trainers', kind: 'shoe', color: C.white, category: 'shoes', wear: ['women', 'men', 'both'] },
-  { id: 'denim-jacket', name: 'Denim jacket', kind: 'jacket', color: C.denim, category: 'jacket', wear: ['women', 'men', 'both'] },
+  // Bottoms
+  { id: 'straight-jeans', name: 'Light jeans', kind: 'jeans', color: C.denim, category: 'bottom', photo: PC('pants-light-wide-jeans'), wear: ['women', 'men', 'both'] },
+  { id: 'cream-jeans', name: 'Cream jeans', kind: 'jeans', color: C.cream, category: 'bottom', photo: PC('pants-cream-wide-jeans'), wear: ['women', 'men', 'both'] },
   { id: 'black-trousers', name: 'Black trousers', kind: 'jeans', color: C.ink, category: 'bottom', wear: ['women', 'men', 'both'] },
+  { id: 'cargo-trousers', name: 'Black cargo pants', kind: 'jeans', color: C.ink, category: 'bottom', photo: PC('pants-black-cargo'), wear: ['women', 'men', 'both'] },
   { id: 'midi-skirt', name: 'Midi skirt', kind: 'skirt', color: C.lavender, category: 'bottom', wear: ['women', 'both'] },
-  { id: 'black-tank', name: 'Black tank', kind: 'tank', color: C.ink, category: 'top', wear: ['women', 'men', 'both'] },
+  // Shoes
+  { id: 'white-trainers', name: 'White trainers', kind: 'shoe', color: C.white, category: 'shoes', photo: PC('sneakers-white-af1'), wear: ['women', 'men', 'both'] },
+  { id: 'black-sneakers', name: 'Black trainers', kind: 'shoe', color: C.ink, category: 'shoes', photo: PC('sneakers-black-samba'), wear: ['women', 'men', 'both'] },
+  { id: 'black-heels', name: 'Black heels', kind: 'shoe', color: C.ink, category: 'shoes', photo: PC('heels-black-pumps'), wear: ['women', 'both'] },
+  { id: 'ankle-boots', name: 'Ankle boots', kind: 'shoe', color: C.ink, category: 'shoes', photo: PC('heels-black-ankle-boots'), wear: ['women', 'men', 'both'] },
+  // Layers & bags
+  { id: 'denim-jacket', name: 'Denim jacket', kind: 'jacket', color: C.denim, category: 'jacket', wear: ['women', 'men', 'both'] },
   { id: 'shoulder-bag', name: 'Shoulder bag', kind: 'bag', color: C.orange, category: 'bag', wear: ['women', 'both'] },
-  { id: 'cargo-trousers', name: 'Cargo trousers', kind: 'jeans', color: C.brown, category: 'bottom', wear: ['men'] },
-  { id: 'grey-hoodie', name: 'Grey hoodie', kind: 'hoodie', color: '#9E9EA3', category: 'top', wear: ['men'] },
 ];
 
 export const SAMPLES: Piece[] = [

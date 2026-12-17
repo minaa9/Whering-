@@ -206,7 +206,7 @@ export function Basics() {
           const st = s.basics[b.id] ?? 'none';
           return (
             <button key={b.id} className="basic" data-state={st} aria-pressed={st !== 'none'} aria-label={`${b.name}: ${ST_LABEL[st]}`} onClick={() => set((p) => ({ basics: { ...p.basics, [b.id]: NEXT[st] } }))}>
-              <span className="g"><Garment kind={b.kind} color={b.color} size={b.kind === 'shoe' || b.kind === 'bag' ? 84 : 76} /></span>
+              <span className="g"><Garment kind={b.kind} color={b.color} photo={b.photo} title={b.name} size={b.kind === 'shoe' || b.kind === 'bag' ? 84 : 76} /></span>
               <span className="n">{b.name}</span>
               <span className="st" key={st}>{ST_LABEL[st]}</span>
             </button>
@@ -311,7 +311,7 @@ export function Outfit() {
           return (
             <div key={x.key} className="item">
               <Tag color={isFav ? 'lavender' : x.tag === 'Similar' ? 'lavender' : 'lime'}>{x.tag}</Tag>
-              {isFav && fav?.image ? <img src={fav.image} alt={x.name} style={{ maxHeight: 90, maxWidth: 120, objectFit: 'contain' }} /> : <Garment kind={x.kind} color={x.color} size={x.kind === 'shoe' || x.kind === 'bag' ? 90 : 80} />}
+              {isFav && fav?.image ? <img src={fav.image} alt={x.name} style={{ maxHeight: 90, maxWidth: 120, objectFit: 'contain' }} /> : <Garment kind={x.kind} color={x.color} photo={x.photo} size={x.kind === 'shoe' || x.kind === 'bag' ? 90 : 80} />}
               <span className="n">{x.name}</span>
             </div>
           );
@@ -472,7 +472,7 @@ export function Level() {
         <h2>{lv.name}</h2>
         <div style={{ display: 'flex', gap: 14, alignItems: 'end', justifyContent: 'center', margin: '6px 0 22px' }}>
           {s.favourite && <Garment kind={s.favourite.kind} color={s.favourite.color === C.ink ? C.lavender : s.favourite.color} size={70} />}
-          {owned.map((o) => <Garment key={o.id} kind={o.kind} color={o.color} size={o.kind === 'shoe' ? 60 : 70} />)}
+          {owned.map((o) => <Garment key={o.id} kind={o.kind} color={o.color} photo={o.photo} size={o.kind === 'shoe' ? 60 : 70} />)}
         </div>
         <div className="xpbar"><i style={{ width: `${w * 100}%` }} /></div>
         <div className="xp-row"><span><CountUp from={lv.min} to={s.xp} ms={1100} /> / {lv.max} XP</span><span>Next: {lv.next?.name ?? 'Max level'}</span></div>

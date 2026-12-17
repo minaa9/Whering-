@@ -319,7 +319,7 @@ export function Style() {
             <p className="ph-mono">Add Tops</p>
             <p className="ph-mono">Add Bottoms</p>
             <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'end', padding: '0 10px' }}>
-              {ownedPieces(s).filter((p) => p.category === 'shoes').concat().slice(0, 1).map((p) => <Garment key={p.id} kind={p.kind} color={p.color} size={90} />)}
+              {ownedPieces(s).filter((p) => p.category === 'shoes').concat().slice(0, 1).map((p) => <Garment key={p.id} kind={p.kind} color={p.color} photo={p.photo} size={90} />)}
               {!ownedPieces(s).some((p) => p.category === 'shoes') && <p className="ph-mono" style={{ padding: 0 }}>Add Shoes</p>}
             </div>
           </>
@@ -418,7 +418,7 @@ export function Wardrobe() {
                 {filtered.map((i) => (
                   <div key={i.id} className="witem">
                     {i.fav ? <Tag color="lavender">Your piece</Tag> : i.state === 'similar' ? <Tag color="white">Similar</Tag> : null}
-                    {i.fav && 'image' in i && typeof i.image === 'string' ? <img src={i.image} alt={i.name} style={{ maxHeight: 100, maxWidth: 120, objectFit: 'contain' }} /> : <Garment kind={i.kind} color={i.color} size={80} />}
+                    {i.fav && 'image' in i && typeof i.image === 'string' ? <img src={i.image} alt={i.name} style={{ maxHeight: 100, maxWidth: 120, objectFit: 'contain' }} /> : <Garment kind={i.kind} color={i.color} photo={'photo' in i ? (i.photo as string | undefined) : undefined} size={80} />}
                     {i.name}
                   </div>
                 ))}
