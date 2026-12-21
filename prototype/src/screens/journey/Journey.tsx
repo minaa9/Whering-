@@ -19,12 +19,12 @@ export function Welcome() {
       <div className="welcome-hero">
         <StatusBar />
         <div className="welcome-top">
-          <img className="welcome-logo" src="/whering-logo.svg" alt="Whering" />
+          <img className="welcome-logo" src="whering-logo.svg" alt="Whering" />
           <button className="icon-btn" onClick={closeJourney} aria-label="Close"><Icon name="close" /></button>
         </div>
-        <div className="wcard c1"><img src="/outfits/women-grey-baby-tee.jpg" alt="" /></div>
-        <div className="wcard c2"><img src="/outfits/men-black-cargo.jpg" alt="" /></div>
-        <div className="wcard c3"><img src="/outfits/women-burgundy-skirt.jpg" alt="" /></div>
+        <div className="wcard c1"><img src="outfits/women-grey-baby-tee.jpg" alt="" /></div>
+        <div className="wcard c2"><img src="outfits/men-black-cargo.jpg" alt="" /></div>
+        <div className="wcard c3"><img src="outfits/women-burgundy-skirt.jpg" alt="" /></div>
         <span className="wsticker s1">1 piece → 3 looks</span>
         <span className="wsticker s2"><Icon name="heart" size={14} fill="currentColor" /> Your style</span>
         <span className="wsticker s3">No shopping</span>

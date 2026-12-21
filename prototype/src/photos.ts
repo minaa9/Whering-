@@ -21,14 +21,14 @@ export const GARMENT_PHOTO: Record<string, string> = {
 
 /** Outfit photos (people wearing the look), keyed by look id. */
 export const LOOK_PHOTO: Record<string, string> = {
-  w1: '/outfits/women-white-shirt-black-trousers.jpg', w2: '/outfits/women-burgundy-knit-pleated-skirt.jpg', w3: '/outfits/women-jersey-baggy-jeans.jpg',
-  w4: '/outfits/women-white-shirt-wide-trousers.jpg', w5: '/outfits/women-ruffle-top-flares.jpg', w6: '/outfits/women-red-jacket-jorts.jpg',
-  w7: '/outfits/women-crop-tank-denim-maxi.jpg', w8: '/outfits/women-graphic-tee-camo.jpg', w9: '/outfits/women-puffer-leggings.jpg', w10: '/outfits/women-green-sweatshirt.jpg',
-  m1: '/outfits/men-white-tee-beige-shorts.jpg', m2: '/outfits/men-sage-sweatshirt-cream-cargo.jpg', m3: '/outfits/men-racing-jacket-black-jeans.jpg',
-  m4: '/outfits/men-cross-knit-cargo-jeans.jpg', m5: '/outfits/men-burgundy-halfzip.jpg', m6: '/outfits/men-grey-tracksuit.jpg',
-  m7: '/outfits/men-cream-sweatshirt-light-jeans.jpg', m8: '/outfits/men-black-coat-beret.jpg',
-  u1: '/outfits/men-pinstripe-trousers.jpg', u2: '/outfits/men-black-cargo.jpg', u3: '/outfits/men-black-tee.jpg', u4: '/outfits/men-white-tee-beige.jpg',
-  u5: '/outfits/women-grey-baby-tee.jpg', u6: '/outfits/women-black-crop.jpg', u7: '/outfits/women-burgundy-skirt.jpg',
+  w1: 'outfits/women-white-shirt-black-trousers.jpg', w2: 'outfits/women-burgundy-knit-pleated-skirt.jpg', w3: 'outfits/women-jersey-baggy-jeans.jpg',
+  w4: 'outfits/women-white-shirt-wide-trousers.jpg', w5: 'outfits/women-ruffle-top-flares.jpg', w6: 'outfits/women-red-jacket-jorts.jpg',
+  w7: 'outfits/women-crop-tank-denim-maxi.jpg', w8: 'outfits/women-graphic-tee-camo.jpg', w9: 'outfits/women-puffer-leggings.jpg', w10: 'outfits/women-green-sweatshirt.jpg',
+  m1: 'outfits/men-white-tee-beige-shorts.jpg', m2: 'outfits/men-sage-sweatshirt-cream-cargo.jpg', m3: 'outfits/men-racing-jacket-black-jeans.jpg',
+  m4: 'outfits/men-cross-knit-cargo-jeans.jpg', m5: 'outfits/men-burgundy-halfzip.jpg', m6: 'outfits/men-grey-tracksuit.jpg',
+  m7: 'outfits/men-cream-sweatshirt-light-jeans.jpg', m8: 'outfits/men-black-coat-beret.jpg',
+  u1: 'outfits/men-pinstripe-trousers.jpg', u2: 'outfits/men-black-cargo.jpg', u3: 'outfits/men-black-tee.jpg', u4: 'outfits/men-white-tee-beige.jpg',
+  u5: 'outfits/women-grey-baby-tee.jpg', u6: 'outfits/women-black-crop.jpg', u7: 'outfits/women-burgundy-skirt.jpg',
   l1: '1614214191247-5b2d3a734f1b', l2: '1592728036073-d0ae31a18fdc', l3: '1646054224885-f978f5798312',
   l4: '1601036572102-f8cd483c9518', l5: '1787682912838-4d0edf47cfbe', l6: '1708242355178-d8c929b01a9d',
   l7: '1598554747436-c9293d6a588f', l8: '1780566036313-1f12261769e8', l9: '1684283377169-e3dcfec7790c',

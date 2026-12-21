@@ -26,7 +26,7 @@ export interface Piece {
   photo?: string;
 }
 
-const PC = (f: string) => `/pieces/${f}.jpg`;
+const PC = (f: string) => `pieces/${f}.jpg`;
 export const BASICS: (Piece & { wear: Wear[] })[] = [
   // Tops
   { id: 'white-tee', name: 'White tee', kind: 'tee', color: C.white, category: 'top', wear: ['women', 'men', 'both'] },
@@ -152,7 +152,7 @@ export const BASIC_STYLES: Record<string, { styles: ThreeStyle[]; women?: boolea
   'denim-jacket': S(['casual']),
   'shoulder-bag': S(['chic'], true),
 };
-const PX = (f: string) => `/pieces/${f}.jpg`;
+const PX = (f: string) => `pieces/${f}.jpg`;
 /** Extra real pieces the app can suggest (cut out from the team's boards). */
 export const CATALOG: StyledPiece[] = [
   { id: 'c-beige-longsleeve', name: 'Beige long-sleeve', kind: 'tee', color: C.cream, category: 'top', photo: PX('top-beige-longsleeve'), ...S(['casual', 'chic'], true) },

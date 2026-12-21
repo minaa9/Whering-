@@ -231,7 +231,7 @@ function shotSeed(): { state: State; route: Route } | null {
     introSeen: true,
     swipes: route === 'j/swipe' ? [] : liked,
     basics: route === 'j/basics' ? { 'white-tee': 'owned', 'straight-jeans': 'similar' } : { 'white-tee': 'owned', 'straight-jeans': 'similar', 'white-trainers': 'owned' },
-    favourite: { id: 'my-piece-demo', name: 'My bottom', kind: 'skirt', color: '#242424', category: 'bottom', image: '/outfits/women-burgundy-skirt.jpg' },
+    favourite: { id: 'my-piece-demo', name: 'My bottom', kind: 'skirt', color: '#242424', category: 'bottom', image: 'outfits/women-burgundy-skirt.jpg' },
     activeStyle: 'casual',
     savedLooks: ['j/level', 'j/streak', 'j/saved'].includes(route) ? [{ id: 'look-demo', style: 'casual', pieceId: 'my-piece-demo' }] : [],
     xp: ['j/level', 'j/streak'].includes(route) ? 136 : 80,
@@ -239,7 +239,7 @@ function shotSeed(): { state: State; route: Route } | null {
     journeyDone: ['j/level', 'j/streak'].includes(route),
     streakWeeks: 2,
     wornDays: route === 'j/streak' ? [Math.max(0, TODAY - 1), TODAY] : [],
-    selfies: route === 'j/streak' ? [{ id: 'selfie-demo', image: '/outfits/women-grey-baby-tee.jpg', caption: 'Tucked into jeans, trainers', style: 'casual', day: TODAY, shared: true }] : [],
+    selfies: route === 'j/streak' ? [{ id: 'selfie-demo', image: 'outfits/women-grey-baby-tee.jpg', caption: 'Tucked into jeans, trainers', style: 'casual', day: TODAY, shared: true }] : [],
   };
   return { state, route };
 }
