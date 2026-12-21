@@ -1,6 +1,6 @@
 // Free photos from Unsplash (Unsplash License), hotlinked from images.unsplash.com.
 export const U = (id: string, w = 600, h?: number) =>
-  id.startsWith('/') ? id : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=70&w=${w}${h ? `&h=${h}` : ''}`;
+  /[./]/.test(id) ? id : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&q=70&w=${w}${h ? `&h=${h}` : ''}`;
 
 /** Product photo for a garment, keyed by `kind|color` (colours from data.ts). */
 export const GARMENT_PHOTO: Record<string, string> = {
